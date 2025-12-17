@@ -317,7 +317,6 @@ Respond in {lang_name}. Provide ONLY the valid JSON.
                 analysis['critical_flags'] = []
             
             if 'emergency_level' not in analysis:
-```
                 analysis['emergency_level'] = 'normal'
             
             if 'general_advice' not in analysis:
