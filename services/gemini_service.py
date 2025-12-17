@@ -67,19 +67,16 @@ class GeminiService:
         except Exception as e:
             logger.error(f"Error in Gemini analysis: {str(e)}", exc_info=True)
             
-            # Check if it's a quota error
-            if '429' in str(e) or 'quota' in str(e).lower():
-                logger.warning("Gemini API quota exceeded, using demo diagnosis service")
-                return self.demo_service.analyze_symptoms(symptoms)
-            
-            # For other errors, return meaningful fallback data
+            # Return meaningful fallback data
             return {
                 'possible_diagnoses': [{
                     'condition': 'Medical Evaluation Needed',
                     'confidence': 50,
-                    'description': f'Unable to analyze symptoms at this time. Please consult a healthcare professional.',
+                    'description': f'Unable to analyze symptoms at this time. Please consult a healthcare professional. Error: {str(e)}',
                     'severity': 'moderate'
                 }],
+                'suggested_medications': [],
+                'home_remedies': [],
                 'recommended_tests': [{
                     'test': 'General Physical Examination',
                     'reason': 'To properly assess your symptoms',
