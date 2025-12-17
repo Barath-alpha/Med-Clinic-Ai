@@ -2,7 +2,6 @@ import google.generativeai as genai
 from config import Config
 import json
 import logging
-from services.demo_diagnosis_service import DemoDiagnosisService
 from duckduckgo_search import DDGS
 
 logger = logging.getLogger(__name__)
@@ -11,9 +10,13 @@ class GeminiService:
     """Service for Gemini AI integration"""
     
     def __init__(self):
-        self.demo_service = DemoDiagnosisService()
+        """Initialize Gemini AI service"""
         genai.configure(api_key=Config.GEMINI_API_KEY)
-        self.model = genai.GenerativeModel(Config.GEMINI_MODEL)
+        
+        # Use Gemini 2.0 Flash for better accuracy and performance
+        self.model = genai.GenerativeModel('gemini-2.0-flash')
+        
+        logger.info("Gemini 2.0 Flash service initialized successfully")
     
     def analyze_symptoms(self, symptoms, medical_history=None, language='en'):
         """
@@ -80,19 +83,46 @@ class GeminiService:
 
     
     def _get_web_search_results(self, symptoms):
-        """Get relevant medical info from web search"""
+        """
+        Perform comprehensive web search for medical information
+        Uses multiple targeted queries to get detailed medical data
+        """
         try:
-            query = f"medical symptoms diagnosis treatment {symptoms} over the counter medication"
-            results = DDGS().text(query, max_results=3)
+            # Perform multiple targeted searches for comprehensive data
+            search_queries = [
+                f"{symptoms} symptoms causes diagnosis",
+                f"{symptoms} treatment options home remedies",
+                f"{symptoms} over the counter medications OTC drugs",
+                f"{symptoms} when to see doctor emergency signs"
+            ]
             
-            context = "Relevant Web Search Information:\n"
-            for r in results:
-                context += f"- {r['title']}: {r['body']}\n"
+            all_results = []
+            context = "=== COMPREHENSIVE MEDICAL INFORMATION FROM WEB ===\n\n"
             
-            logger.info(f"Retrieved {len(results)} search results for RAG")
+            for query in search_queries:
+                try:
+                    results = DDGS().text(query, max_results=3)
+                    all_results.extend(results)
+                except Exception as e:
+                    logger.warning(f"Search query failed: {query} - {e}")
+                    continue
+            
+            # Organize results by category
+            if all_results:
+                context += "**Relevant Medical Information:**\n"
+                for i, result in enumerate(all_results[:10], 1):  # Limit to top 10 results
+                    context += f"\n{i}. **{result.get('title', 'Medical Source')}**\n"
+                    context += f"   {result.get('body', '')}\n"
+                
+                logger.info(f"Retrieved {len(all_results)} comprehensive search results for RAG")
+            else:
+                context = ""
+                logger.warning("No web search results retrieved")
+            
             return context
+            
         except Exception as e:
-            logger.warning(f"Web search failed: {e}")
+            logger.error(f"Web search failed: {str(e)}")
             return ""
 
     def _build_diagnosis_prompt(self, symptoms, medical_history, language, search_context=""):
