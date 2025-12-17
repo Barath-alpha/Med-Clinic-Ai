@@ -39,11 +39,23 @@ class GeminiService:
             
             logger.info(f"Sending prompt to Gemini AI for symptoms: {symptoms[:100]}...")
             
+            # Configure generation for complete responses
+            generation_config = {
+                'temperature': 0.7,
+                'top_p': 0.95,
+                'top_k': 40,
+                'max_output_tokens': 8192,  # Allow longer responses for complete analysis
+            }
+            
             # Generate response
-            response = self.model.generate_content(prompt)
+            response = self.model.generate_content(
+                prompt,
+                generation_config=generation_config
+            )
             
             logger.info(f"Received response from Gemini AI")
-            logger.debug(f"Raw response text: {response.text[:500]}...")
+            logger.debug(f"Raw response text length: {len(response.text)} characters")
+            logger.debug(f"Raw response preview: {response.text[:500]}...")
             
             # Parse the response
             analysis = self._parse_diagnosis_response(response.text)
@@ -305,10 +317,23 @@ Respond in {lang_name}. Provide ONLY the valid JSON.
                 analysis['critical_flags'] = []
             
             if 'emergency_level' not in analysis:
+```
                 analysis['emergency_level'] = 'normal'
             
             if 'general_advice' not in analysis:
                 analysis['general_advice'] = 'Please consult with a healthcare professional for proper diagnosis and treatment.'
+            
+            if 'disclaimer' not in analysis:
+                analysis['disclaimer'] = 'This is an AI-generated preliminary assessment and should not replace professional medical advice.'
+            
+            # Log what we successfully parsed
+            logger.info(f"Successfully parsed analysis:")
+            logger.info(f"  - Diagnoses: {len(analysis.get('possible_diagnoses', []))}")
+            logger.info(f"  - Medications: {len(analysis.get('suggested_medications', []))}")
+            logger.info(f"  - Home Remedies: {len(analysis.get('home_remedies', []))}")
+            logger.info(f"  - Tests: {len(analysis.get('recommended_tests', []))}")
+            logger.info(f"  - Specialists: {len(analysis.get('recommended_specialists', []))}")
+            logger.info(f"  - Emergency Level: {analysis.get('emergency_level', 'unknown')}")
             
             return analysis
             
