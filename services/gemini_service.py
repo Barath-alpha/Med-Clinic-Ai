@@ -138,7 +138,33 @@ IMPORTANT SAFETY & ETHICAL GUIDELINES:
     - DO NOT suggest prescription-only medications (e.g., Antibiotics, Steroids) unless you explicitly state "Consult a doctor for prescription".
     - Explain WHY each medication is suggested.
     - Include clear dosage instructions, duration, and warnings (e.g., "Consult a doctor if symptoms persist").
-- Critical Flags: Immediately flag any symptoms indicating a life-threatening emergency (e.g., heart attack, stroke).
+- **CRITICAL EMERGENCY DETECTION**: 
+    - **IMPORTANT**: If the patient mentions ANY of these emergency keywords or conditions, IMMEDIATELY set emergency_level to "critical":
+        * "heart attack", "cardiac arrest", "chest pain", "myocardial infarction"
+        * "stroke", "brain attack", "CVA", "sudden weakness", "facial drooping"
+        * "severe bleeding", "hemorrhage", "uncontrolled bleeding"
+        * "difficulty breathing", "can't breathe", "gasping", "choking"
+        * "severe allergic reaction", "anaphylaxis", "throat swelling"
+        * "unconscious", "unresponsive", "loss of consciousness"
+        * "severe head injury", "head trauma"
+        * "severe abdominal pain", "acute abdomen"
+        * "seizure", "convulsion", "fits"
+        * "suicide", "self-harm", "overdose"
+    
+    - For these emergencies, you MUST:
+        1. Set emergency_level to "critical"
+        2. Add detailed warning to critical_flags array
+        3. Recommend IMMEDIATE emergency medical attention (call 911/ambulance)
+        4. Do NOT suggest OTC medications for life-threatening emergencies
+    
+    - Also flag these specific symptom patterns as emergencies:
+        * Chest pain/pressure with arm/jaw pain, shortness of breath, cold sweats → Heart Attack
+        * Sudden numbness/weakness (one side), confusion, trouble speaking/seeing → Stroke
+        * Difficulty breathing, swelling of face/throat, rapid pulse → Severe Allergic Reaction
+        * Bleeding that won't stop after 10 minutes → Severe Bleeding
+        * Loss of consciousness, severe headache, vomiting after head injury → Severe Head Injury
+        * Severe shortness of breath, gasping, blue lips/face → Respiratory Emergency
+        * Sudden severe pain, rigid abdomen, vomiting blood → Abdominal Emergency
 
 Response Format (JSON ONLY):
 {{
@@ -282,3 +308,128 @@ Respond in {lang_name}. Provide ONLY the valid JSON.
                 'error': str(e),
                 'analysis': 'Failed to analyze image'
             }
+    
+    def analyze_lab_report(self, image_path, report_type='general'):
+        """
+        Analyze lab report using Gemini Vision API
+        
+        Args:
+            image_path: Path to the lab report image
+            report_type: Type of report (blood_test, urine_test, etc.)
+        
+        Returns:
+            Detailed analysis of the lab report
+        """
+        try:
+            import PIL.Image
+            
+            # Load the image
+            img = PIL.Image.open(image_path)
+            
+            # Build prompt for lab report analysis
+            prompt = f"""You are an expert medical laboratory analyst. Analyze this {report_type} lab report image.
+
+Instructions:
+1. **Extract Values**: Identify all test parameters, their values, units, and reference ranges
+2. **Flag Abnormalities**: Highlight any values outside normal ranges
+3. **Interpret**: Explain what abnormal values might indicate
+4. **Recommend**: Suggest follow-up tests or specialist consultations if needed
+5.**important**: First check the image wheather it is medical lab report or not. If not tell given is not a lab report .
+IMPORTANT: 
+- Be precise with numbers and units
+- Clearly mark HIGH or LOW values
+- Provide context for what abnormalities might mean
+- Always recommend consulting a doctor for interpretation
+- First check the image wheather it is medical lab report or not. If not tell given is not a lab report .
+Response Format (JSON ONLY):
+{{
+    "test_results": [
+        {{
+            "parameter": "Test name",
+            "value": "Measured value",
+            "unit": "Unit of measurement",
+            "reference_range": "Normal range",
+            "status": "normal/high/low",
+            "interpretation": "What this means"
+        }}
+    ],
+    "abnormal_findings": [
+        {{
+            "parameter": "Test name",
+            "value": "Value",
+            "concern_level": "mild/moderate/severe",
+            "explanation": "Detailed explanation"
+        }}
+    ],
+    "overall_assessment": "Summary of the report",
+    "recommendations": ["Recommendation 1", "Recommendation 2"],
+    "specialist_referral": ["Specialist type if needed"],
+    "disclaimer": "Standard medical disclaimer"
+}}
+
+Provide ONLY valid JSON."""
+            
+            # Generate response using Gemini Vision
+            response = self.model.generate_content([prompt, img])
+            
+            logger.info(f"Received lab report analysis from Gemini")
+            
+            # Parse response
+            analysis = self._parse_lab_report_response(response.text)
+            
+            return analysis
+            
+        except Exception as e:
+            logger.error(f"Error analyzing lab report: {str(e)}")
+            return {
+                'test_results': [],
+                'abnormal_findings': [],
+                'overall_assessment': 'Unable to analyze report. Please consult with a healthcare professional.',
+                'recommendations': ['Upload a clearer image', 'Consult with your doctor'],
+                'specialist_referral': [],
+                'error': str(e)
+            }
+    
+    def _parse_lab_report_response(self, response_text):
+        """Parse Gemini lab report response into structured format"""
+        try:
+            # Remove markdown code blocks if present
+            response_text = response_text.strip()
+            
+            if '```json' in response_text:
+                start = response_text.find('```json') + 7
+                end = response_text.find('```', start)
+                response_text = response_text[start:end].strip()
+            elif response_text.startswith('```'):
+                lines = response_text.split('\n')
+                response_text = '\n'.join(lines[1:-1]).strip()
+            
+            # Parse JSON
+            analysis = json.loads(response_text)
+            
+            # Ensure required fields
+            if 'test_results' not in analysis:
+                analysis['test_results'] = []
+            if 'abnormal_findings' not in analysis:
+                analysis['abnormal_findings'] = []
+            if 'overall_assessment' not in analysis:
+                analysis['overall_assessment'] = 'Lab report analyzed. Please consult with your doctor for interpretation.'
+            if 'recommendations' not in analysis:
+                analysis['recommendations'] = ['Consult with your healthcare provider']
+            if 'specialist_referral' not in analysis:
+                analysis['specialist_referral'] = []
+            
+            return analysis
+            
+        except json.JSONDecodeError as e:
+            logger.error(f"Failed to parse lab report JSON: {str(e)}")
+            return {
+                'test_results': [],
+                'abnormal_findings': [],
+                'overall_assessment': 'Unable to parse report. Please ensure the image is clear and try again.',
+                'recommendations': ['Upload a clearer image', 'Consult with your doctor'],
+                'specialist_referral': [],
+                'parse_error': str(e),
+                'raw_response': response_text[:500]
+            }
+

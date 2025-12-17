@@ -46,43 +46,96 @@
     <!-- Main Content -->
     <section class="section">
         <div class="container">
-            <h1 data-i18n="diagnosis_title">Symptom Analysis</h1>
+            <h1 data-i18n="diagnosis_title">AI Medical Analysis</h1>
 
-            <!-- Symptom Input Card -->
-            <div class="card mt-3">
-                <h3 data-i18n="symptoms_label">Describe your symptoms</h3>
-
-                <!-- Voice Controls -->
-                <div class="voice-controls mt-2">
-                    <button class="voice-btn" id="voiceBtn" title="Start Recording">
-                        <span>🎤</span>
-                    </button>
-                    <div class="voice-status">
-                        <p id="voiceStatus" data-i18n="voice_start">Click the microphone to start recording</p>
-                    </div>
-                </div>
-
-                <!-- Text Input -->
-                <div class="form-group mt-3">
-                    <textarea id="symptomsInput" class="form-textarea" rows="6"
-                        placeholder="E.g., fever, headache, cough..." data-i18n="symptoms_placeholder"></textarea>
-                </div>
-
-                <!-- Image Upload -->
-                <div class="form-group">
-                    <label class="form-label" data-i18n="upload_image">Upload Medical Images (X-ray, CT Scan)</label>
-                    <div class="image-upload" id="imageUpload">
-                        <input type="file" id="imageInput" accept="image/*" multiple style="display: none;">
-                        <p>📁 Click or drag images here</p>
-                        <p style="font-size: 0.875rem; color: var(--text-tertiary);">Supported: JPG, PNG (Max 16MB)</p>
-                    </div>
-                    <div class="image-preview" id="imagePreview"></div>
-                </div>
-
-                <!-- Analyze Button -->
-                <button class="btn btn-primary btn-lg" id="analyzeBtn" onclick="analyzeSymptoms()">
-                    <span data-i18n="analyze_btn">Analyze Symptoms</span>
+            <!-- Tab Navigation -->
+            <div class="tabs mt-3">
+                <button class="tab-btn active" onclick="switchTab('symptoms')">
+                    🩺 Symptom Checker
                 </button>
+                <button class="tab-btn" onclick="switchTab('labreport')">
+                    🧪 Lab Report Analyzer
+                </button>
+            </div>
+
+            <!-- Symptom Checker Tab -->
+            <div id="symptomsTab" class="tab-content active">
+                <!-- Symptom Input Card -->
+                <div class="card mt-3">
+                    <h3 data-i18n="symptoms_label">Describe your symptoms</h3>
+
+                    <!-- Voice Controls -->
+                    <div class="voice-controls mt-2">
+                        <button class="voice-btn" id="voiceBtn" title="Start Recording">
+                            <span>🎤</span>
+                        </button>
+                        <div class="voice-status">
+                            <p id="voiceStatus" data-i18n="voice_start">Click the microphone to start recording</p>
+                        </div>
+                    </div>
+
+                    <!-- Text Input -->
+                    <div class="form-group mt-3">
+                        <textarea id="symptomsInput" class="form-textarea" rows="6"
+                            placeholder="E.g., fever, headache, cough..." data-i18n="symptoms_placeholder"></textarea>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="upload_image">Upload Medical Images (X-ray, CT
+                            Scan)</label>
+                        <div class="image-upload" id="imageUpload">
+                            <input type="file" id="imageInput" accept="image/*" multiple style="display: none;">
+                            <p>📁 Click or drag images here</p>
+                            <p style="font-size: 0.875rem; color: var(--text-tertiary);">Supported: JPG, PNG (Max 16MB)
+                            </p>
+                        </div>
+                        <div class="image-preview" id="imagePreview"></div>
+                    </div>
+
+                    <!-- Analyze Button -->
+                    <button class="btn btn-primary btn-lg" id="analyzeBtn" onclick="analyzeSymptoms()">
+                        <span data-i18n="analyze_btn">Analyze Symptoms</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lab Report Analyzer Tab -->
+            <div id="labreportTab" class="tab-content">
+                <div class="card mt-3">
+                    <h3>Upload Lab Report</h3>
+
+                    <div class="form-group mt-3">
+                        <label class="form-label">Report Type</label>
+                        <select id="reportType" class="form-select">
+                            <option value="general">General Lab Report</option>
+                            <option value="blood_test">Blood Test</option>
+                            <option value="urine_test">Urine Test</option>
+                            <option value="lipid_profile">Lipid Profile</option>
+                            <option value="thyroid">Thyroid Function Test</option>
+                            <option value="liver_function">Liver Function Test</option>
+                            <option value="kidney_function">Kidney Function Test</option>
+                        </select>
+                    </div>
+
+                    <!-- Report Upload -->
+                    <div class="form-group mt-3">
+                        <label class="form-label">Upload Report Image</label>
+                        <div class="image-upload" id="reportUpload">
+                            <input type="file" id="reportInput" accept="image/*" style="display: none;">
+                            <p>📄 Click or drag your lab report here</p>
+                            <p style="font-size: 0.875rem; color: var(--text-tertiary);">
+                                Supported: JPG, PNG (Max 16MB)
+                            </p>
+                        </div>
+                        <div class="image-preview" id="reportPreview"></div>
+                    </div>
+
+                    <!-- Analyze Button -->
+                    <button class="btn btn-primary btn-lg" id="analyzeReportBtn" onclick="analyzeLabReport()" disabled>
+                        <span>Analyze Report</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Results Section -->
@@ -148,9 +201,72 @@
     <script src="/js/translations.js"></script>
     <script src="/js/main.js"></script>
     <script src="/js/voice.js"></script>
+    <style>
+        /* Tab Styles */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 0;
+        }
+
+        .tab-btn {
+            padding: 1rem 2rem;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .tab-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
     <script>
         let uploadedImages = [];
+        let uploadedReport = null;
         let currentDiagnosisData = null;
+
+        // Tab Switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            if (tabName === 'symptoms') {
+                document.getElementById('symptomsTab').classList.add('active');
+                event.target.classList.add('active');
+            } else if (tabName === 'labreport') {
+                document.getElementById('labreportTab').classList.add('active');
+                event.target.classList.add('active');
+            }
+
+            // Hide results when switching tabs
+            document.getElementById('resultsSection').style.display = 'none';
+        }
 
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
@@ -437,6 +553,228 @@
 
             voiceService.speak(text);
         }
+
+        // Lab Report Upload Setup
+        function setupReportUpload() {
+            const uploadArea = document.getElementById('reportUpload');
+            const input = document.getElementById('reportInput');
+            const analyzeBtn = document.getElementById('analyzeReportBtn');
+
+            uploadArea.addEventListener('click', () => input.click());
+
+            input.addEventListener('change', (e) => {
+                handleReportFile(e.target.files[0]);
+            });
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('drag-over');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('drag-over');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('drag-over');
+                handleReportFile(e.dataTransfer.files[0]);
+            });
+        }
+
+        function handleReportFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                medclinic.showNotification('Please upload an image file', 'warning');
+                return;
+            }
+
+            uploadedReport = file;
+            const preview = document.getElementById('reportPreview');
+            preview.innerHTML = '';
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const item = document.createElement('div');
+                item.className = 'image-preview-item';
+                item.innerHTML = `
+                    <img src="${e.target.result}" alt="Lab report">
+                    <button class="image-remove" onclick="removeReport()">×</button>
+                `;
+                preview.appendChild(item);
+            };
+            reader.readAsDataURL(file);
+
+            document.getElementById('analyzeReportBtn').disabled = false;
+        }
+
+        function removeReport() {
+            uploadedReport = null;
+            document.getElementById('reportPreview').innerHTML = '';
+            document.getElementById('analyzeReportBtn').disabled = true;
+        }
+
+        // Analyze Lab Report
+        async function analyzeLabReport() {
+            if (!uploadedReport) {
+                medclinic.showNotification('Please upload a report first', 'warning');
+                return;
+            }
+
+            const analyzeBtn = document.getElementById('analyzeReportBtn');
+            const reportType = document.getElementById('reportType').value;
+
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<div class="spinner"></div> Analyzing...';
+
+            try {
+                const formData = new FormData();
+                formData.append('report', uploadedReport);
+                formData.append('report_type', reportType);
+
+                const response = await fetch('/api/lab-report/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    displayLabReportResults(result.analysis);
+                    medclinic.showNotification('Lab report analyzed successfully', 'success');
+                } else {
+                    medclinic.showNotification(result.error || 'Analysis failed', 'error');
+                }
+            } catch (error) {
+                console.error('Analysis error:', error);
+                medclinic.showNotification('Failed to analyze report', 'error');
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '<span>Analyze Report</span>';
+            }
+        }
+
+        // Display Lab Report Results
+        function displayLabReportResults(analysis) {
+            // Reuse the results section but customize for lab reports
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+
+            // Hide critical alert for lab reports
+            document.getElementById('criticalAlert').style.display = 'none';
+
+            // Display overall assessment in diagnoses container
+            const diagnosesContainer = document.getElementById('diagnosesContainer');
+            diagnosesContainer.innerHTML = `
+                <div class="card" style="border-left: 4px solid var(--primary-color);">
+                    <h4>Overall Assessment</h4>
+                    <p>${analysis.overall_assessment}</p>
+                    ${analysis.disclaimer ? `<p style="font-size: 0.875rem; color: var(--text-tertiary); margin-top: 1rem;">
+                        <strong>Disclaimer:</strong> ${analysis.disclaimer}
+                    </p>` : ''}
+                </div>
+            `;
+
+            // Display test results in medications section (reusing the container)
+            const medicationsContainer = document.getElementById('medicationsContainer');
+            const medicationsSection = document.getElementById('medicationsSection');
+            medicationsContainer.innerHTML = '';
+
+            if (analysis.test_results && analysis.test_results.length > 0) {
+                medicationsSection.style.display = 'block';
+                document.querySelector('#medicationsSection h3').textContent = '🔬 Test Results';
+
+                const table = document.createElement('table');
+                table.style.width = '100%';
+                table.style.borderCollapse = 'collapse';
+                table.innerHTML = `
+                    <thead>
+                        <tr style="background: var(--bg-secondary);">
+                            <th style="padding: 0.75rem; text-align: left;">Parameter</th>
+                            <th style="padding: 0.75rem; text-align: left;">Value</th>
+                            <th style="padding: 0.75rem; text-align: left;">Reference Range</th>
+                            <th style="padding: 0.75rem; text-align: left;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${analysis.test_results.map(test => `
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 0.75rem; font-weight: 600;">${test.parameter}</td>
+                                <td style="padding: 0.75rem;">${test.value} ${test.unit || ''}</td>
+                                <td style="padding: 0.75rem;">${test.reference_range}</td>
+                                <td style="padding: 0.75rem;">
+                                    <span class="badge badge-${test.status === 'normal' ? 'success' : test.status === 'high' ? 'danger' : 'warning'}">
+                                        ${test.status.toUpperCase()}
+                                    </span>
+                                </td>
+                            </tr>
+                            ${test.interpretation ? `
+                                <tr>
+                                    <td colspan="4" style="padding: 0.5rem 0.75rem; background: var(--bg-tertiary); font-size: 0.875rem;">
+                                        ${test.interpretation}
+                                    </td>
+                                </tr>
+                            ` : ''}
+                        `).join('')}
+                    </tbody>
+                `;
+                medicationsContainer.appendChild(table);
+            } else {
+                medicationsSection.style.display = 'none';
+            }
+
+            // Display abnormal findings in tests container
+            const testsContainer = document.getElementById('testsContainer');
+            testsContainer.innerHTML = '';
+
+            if (analysis.abnormal_findings && analysis.abnormal_findings.length > 0) {
+                document.querySelector('#testsContainer').parentElement.querySelector('h3').textContent = '⚠️ Abnormal Findings';
+
+                analysis.abnormal_findings.forEach(finding => {
+                    const item = document.createElement('div');
+                    item.className = 'card mt-2';
+                    item.style.borderLeft = `4px solid ${finding.concern_level === 'severe' ? 'var(--danger-color)' : finding.concern_level === 'moderate' ? 'var(--warning-color)' : 'var(--primary-color)'}`;
+                    item.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <h4>${finding.parameter}: ${finding.value}</h4>
+                            <span class="badge badge-${finding.concern_level === 'severe' ? 'danger' : 'warning'}">
+                                ${finding.concern_level}
+                            </span>
+                        </div>
+                        <p style="margin-top: 0.5rem;">${finding.explanation}</p>
+                    `;
+                    testsContainer.appendChild(item);
+                });
+            }
+
+            // Display recommendations and specialists
+            const specialistsContainer = document.getElementById('specialistsContainer');
+            specialistsContainer.innerHTML = '';
+
+            if (analysis.recommendations && analysis.recommendations.length > 0) {
+                const recList = document.createElement('ul');
+                recList.style.marginLeft = '1.5rem';
+                analysis.recommendations.forEach(rec => {
+                    const li = document.createElement('li');
+                    li.textContent = rec;
+                    li.style.marginBottom = '0.5rem';
+                    recList.appendChild(li);
+                });
+                specialistsContainer.appendChild(recList);
+            }
+
+            if (analysis.specialist_referral && analysis.specialist_referral.length > 0) {
+                const specDiv = document.createElement('div');
+                specDiv.className = 'flex gap-2 mt-2';
+                specDiv.innerHTML = '<strong>Recommended Specialists:</strong> ' +
+                    analysis.specialist_referral.map(spec => `<span class="badge badge-info">${spec}</span>`).join(' ');
+                specialistsContainer.appendChild(specDiv);
+            }
+        }
+
+        // Initialize lab report upload on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            setupReportUpload();
+        });
     </script>
 </body>
 

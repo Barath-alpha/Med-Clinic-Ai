@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +8,7 @@
     <link rel="stylesheet" href="/css/styles.css">
     <link rel="stylesheet" href="/css/components.css">
 </head>
+
 <body>
     <!-- Navigation -->
     <nav class="navbar">
@@ -16,6 +18,7 @@
                 <li><a href="/" class="navbar-link" data-i18n="nav_home">Home</a></li>
                 <li><a href="/dashboard.html" class="navbar-link" data-i18n="nav_dashboard">Dashboard</a></li>
                 <li><a href="/diagnosis.html" class="navbar-link" data-i18n="nav_diagnosis">Diagnosis</a></li>
+                <li><a href="/lab_report.html" class="navbar-link">Lab Reports</a></li>
                 <li><a href="/emergency.html" class="navbar-link" data-i18n="nav_emergency">Emergency</a></li>
                 <li><a href="/insurance.html" class="navbar-link" data-i18n="nav_insurance">Insurance</a></li>
                 <li>
@@ -78,6 +81,11 @@
                     <h3 data-i18n="feature_insurance_title">Insurance Coverage</h3>
                     <p data-i18n="feature_insurance_desc">Estimate costs and check insurance coverage</p>
                 </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">🧪</div>
+                    <h3>Lab Report Analyzer</h3>
+                    <p>Upload and analyze lab reports with AI-powered interpretation</p>
+                </div>
             </div>
         </div>
     </section>
@@ -122,7 +130,7 @@
     <footer style="background: var(--bg-secondary); padding: 2rem 0; margin-top: 3rem; text-align: center;">
         <div class="container">
             <p style="color: var(--text-secondary);">
-                <strong>Disclaimer:</strong> This is an AI-powered preliminary diagnosis tool. 
+                <strong>Disclaimer:</strong> This is an AI-powered preliminary diagnosis tool.
                 Always consult with qualified healthcare professionals for medical advice.
             </p>
             <p style="color: var(--text-tertiary); margin-top: 1rem;">
@@ -168,13 +176,14 @@
         }
 
         updateThemeIcon();
-        
+
         // Listen for theme changes
         const originalToggle = medclinic.toggleTheme;
-        medclinic.toggleTheme = function() {
+        medclinic.toggleTheme = function () {
             originalToggle();
             updateThemeIcon();
         };
     </script>
 </body>
+
 </html>

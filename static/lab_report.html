@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Report Analyzer - MedClinic AI</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <div class="navbar-brand">🏥 MedClinic AI</div>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link">Home</a></li>
+                <li><a href="/dashboard.html" class="navbar-link">Dashboard</a></li>
+                <li><a href="/diagnosis.html" class="navbar-link">Diagnosis</a></li>
+                <li><a href="/lab_report.html" class="navbar-link">Lab Reports</a></li>
+                <li><a href="/emergency.html" class="navbar-link">Emergency</a></li>
+                <li>
+                    <button class="theme-toggle" onclick="medclinic.toggleTheme()" title="Toggle Theme">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+            <h1>🧪 Lab Report Analyzer</h1>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                Upload your lab reports for AI-powered analysis and interpretation
+            </p>
+
+            <!-- Upload Card -->
+            <div class="card mt-3">
+                <h3>Upload Lab Report</h3>
+
+                <div class="form-group mt-3">
+                    <label class="form-label">Report Type</label>
+                    <select id="reportType" class="form-select">
+                        <option value="general">General Lab Report</option>
+                        <option value="blood_test">Blood Test</option>
+                        <option value="urine_test">Urine Test</option>
+                        <option value="lipid_profile">Lipid Profile</option>
+                        <option value="thyroid">Thyroid Function Test</option>
+                        <option value="liver_function">Liver Function Test</option>
+                        <option value="kidney_function">Kidney Function Test</option>
+                    </select>
+                </div>
+
+                <!-- Image Upload -->
+                <div class="form-group mt-3">
+                    <label class="form-label">Upload Report Image</label>
+                    <div class="image-upload" id="reportUpload">
+                        <input type="file" id="reportInput" accept="image/*" style="display: none;">
+                        <p>📄 Click or drag your lab report here</p>
+                        <p style="font-size: 0.875rem; color: var(--text-tertiary);">
+                            Supported: JPG, PNG, PDF (Max 16MB)
+                        </p>
+                    </div>
+                    <div class="image-preview" id="reportPreview"></div>
+                </div>
+
+                <!-- Analyze Button -->
+                <button class="btn btn-primary btn-lg" id="analyzeBtn" onclick="analyzeReport()" disabled>
+                    <span>Analyze Report</span>
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" style="display: none;">
+                <!-- Overall Assessment -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h2>📊 Analysis Results</h2>
+                    </div>
+
+                    <div id="overallAssessment" class="mt-3"></div>
+                </div>
+
+                <!-- Test Results -->
+                <div class="card mt-3" id="testResultsCard" style="display: none;">
+                    <h3>🔬 Test Results</h3>
+                    <div id="testResultsContainer" class="mt-2"></div>
+                </div>
+
+                <!-- Abnormal Findings -->
+                <div class="card mt-3" id="abnormalCard" style="display: none;">
+                    <h3 style="color: var(--warning-color);">⚠️ Abnormal Findings</h3>
+                    <div id="abnormalContainer" class="mt-2"></div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="card mt-3" id="recommendationsCard" style="display: none;">
+                    <h3>💡 Recommendations</h3>
+                    <div id="recommendationsContainer" class="mt-2"></div>
+                </div>
+
+                <!-- Specialist Referral -->
+                <div class="card mt-3" id="specialistCard" style="display: none;">
+                    <h3>👨‍⚕️ Specialist Referral</h3>
+                    <div id="specialistContainer" class="mt-2"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-2 mt-3">
+                    <button class="btn btn-outline" onclick="uploadAnother()">Upload Another Report</button>
+                    <a href="/emergency.html" class="btn btn-outline">🏥 Find Specialists</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script src="/js/main.js"></script>
+    <script>
+        let uploadedReport = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupReportUpload();
+            updateThemeIcon();
+        });
+
+        function updateThemeIcon() {
+            const theme = medclinic.state.currentTheme;
+            document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        const originalToggle = medclinic.toggleTheme;
+        medclinic.toggleTheme = function () {
+            originalToggle();
+            updateThemeIcon();
+        };
+
+        // Report upload
+        function setupReportUpload() {
+            const uploadArea = document.getElementById('reportUpload');
+            const input = document.getElementById('reportInput');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+
+            uploadArea.addEventListener('click', () => input.click());
+
+            input.addEventListener('change', (e) => {
+                handleReportFile(e.target.files[0]);
+            });
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('drag-over');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('drag-over');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('drag-over');
+                handleReportFile(e.dataTransfer.files[0]);
+            });
+        }
+
+        function handleReportFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                medclinic.showNotification('Please upload an image file', 'warning');
+                return;
+            }
+
+            uploadedReport = file;
+            const preview = document.getElementById('reportPreview');
+            preview.innerHTML = '';
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const item = document.createElement('div');
+                item.className = 'image-preview-item';
+                item.innerHTML = `
+                    <img src="${e.target.result}" alt="Lab report">
+                    <button class="image-remove" onclick="removeReport()">×</button>
+                `;
+                preview.appendChild(item);
+            };
+            reader.readAsDataURL(file);
+
+            document.getElementById('analyzeBtn').disabled = false;
+        }
+
+        function removeReport() {
+            uploadedReport = null;
+            document.getElementById('reportPreview').innerHTML = '';
+            document.getElementById('analyzeBtn').disabled = true;
+        }
+
+        // Analyze report
+        async function analyzeReport() {
+            if (!uploadedReport) {
+                medclinic.showNotification('Please upload a report first', 'warning');
+                return;
+            }
+
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const reportType = document.getElementById('reportType').value;
+
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<div class="spinner"></div> Analyzing...';
+
+            try {
+                const formData = new FormData();
+                formData.append('report', uploadedReport);
+                formData.append('report_type', reportType);
+
+                const response = await fetch('/api/lab-report/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    displayResults(result.analysis);
+                    medclinic.showNotification('Analysis complete', 'success');
+                } else {
+                    medclinic.showNotification(result.error || 'Analysis failed', 'error');
+                }
+            } catch (error) {
+                console.error('Analysis error:', error);
+                medclinic.showNotification('Failed to analyze report', 'error');
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '<span>Analyze Report</span>';
+            }
+        }
+
+        // Display results
+        function displayResults(analysis) {
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+
+            // Overall Assessment
+            const assessmentDiv = document.getElementById('overallAssessment');
+            assessmentDiv.innerHTML = `
+                <div style="background: var(--bg-secondary); padding: 1.5rem; border-radius: var(--radius-lg); border-left: 4px solid var(--primary-color);">
+                    <h4>Overall Assessment</h4>
+                    <p style="margin-top: 0.5rem;">${analysis.overall_assessment}</p>
+                    ${analysis.disclaimer ? `<p style="font-size: 0.875rem; color: var(--text-tertiary); margin-top: 1rem;">
+                        <strong>Disclaimer:</strong> ${analysis.disclaimer}
+                    </p>` : ''}
+                </div>
+            `;
+
+            // Test Results
+            if (analysis.test_results && analysis.test_results.length > 0) {
+                document.getElementById('testResultsCard').style.display = 'block';
+                const container = document.getElementById('testResultsContainer');
+                container.innerHTML = '';
+
+                const table = document.createElement('table');
+                table.style.width = '100%';
+                table.style.borderCollapse = 'collapse';
+                table.innerHTML = `
+                    <thead>
+                        <tr style="background: var(--bg-secondary);">
+                            <th style="padding: 0.75rem; text-align: left;">Parameter</th>
+                            <th style="padding: 0.75rem; text-align: left;">Value</th>
+                            <th style="padding: 0.75rem; text-align: left;">Reference Range</th>
+                            <th style="padding: 0.75rem; text-align: left;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${analysis.test_results.map(test => `
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 0.75rem; font-weight: 600;">${test.parameter}</td>
+                                <td style="padding: 0.75rem;">${test.value} ${test.unit || ''}</td>
+                                <td style="padding: 0.75rem;">${test.reference_range}</td>
+                                <td style="padding: 0.75rem;">
+                                    <span class="badge badge-${test.status === 'normal' ? 'success' : test.status === 'high' ? 'danger' : 'warning'}">
+                                        ${test.status.toUpperCase()}
+                                    </span>
+                                </td>
+                            </tr>
+                            ${test.interpretation ? `
+                                <tr>
+                                    <td colspan="4" style="padding: 0.5rem 0.75rem; background: var(--bg-tertiary); font-size: 0.875rem;">
+                                        ${test.interpretation}
+                                    </td>
+                                </tr>
+                            ` : ''}
+                        `).join('')}
+                    </tbody>
+                `;
+                container.appendChild(table);
+            }
+
+            // Abnormal Findings
+            if (analysis.abnormal_findings && analysis.abnormal_findings.length > 0) {
+                document.getElementById('abnormalCard').style.display = 'block';
+                const container = document.getElementById('abnormalContainer');
+                container.innerHTML = '';
+
+                analysis.abnormal_findings.forEach(finding => {
+                    const item = document.createElement('div');
+                    item.className = 'card mt-2';
+                    item.style.borderLeft = `4px solid ${finding.concern_level === 'severe' ? 'var(--danger-color)' : finding.concern_level === 'moderate' ? 'var(--warning-color)' : 'var(--primary-color)'}`;
+                    item.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <h4>${finding.parameter}: ${finding.value}</h4>
+                            <span class="badge badge-${finding.concern_level === 'severe' ? 'danger' : 'warning'}">
+                                ${finding.concern_level}
+                            </span>
+                        </div>
+                        <p style="margin-top: 0.5rem;">${finding.explanation}</p>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+
+            // Recommendations
+            if (analysis.recommendations && analysis.recommendations.length > 0) {
+                document.getElementById('recommendationsCard').style.display = 'block';
+                const container = document.getElementById('recommendationsContainer');
+                container.innerHTML = '<ul style="margin-left: 1.5rem;">' +
+                    analysis.recommendations.map(rec => `<li style="margin-bottom: 0.5rem;">${rec}</li>`).join('') +
+                    '</ul>';
+            }
+
+            // Specialist Referral
+            if (analysis.specialist_referral && analysis.specialist_referral.length > 0) {
+                document.getElementById('specialistCard').style.display = 'block';
+                const container = document.getElementById('specialistContainer');
+                container.innerHTML = '<div class="flex gap-2">' +
+                    analysis.specialist_referral.map(spec => `<span class="badge badge-info">${spec}</span>`).join('') +
+                    '</div>';
+            }
+        }
+
+        function uploadAnother() {
+            document.getElementById('resultsSection').style.display = 'none';
+            removeReport();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+
+</html>
