@@ -112,6 +112,16 @@
                         <div id="diagnosesContainer"></div>
                     </div>
 
+                    <!-- Suggested Medications -->
+                    <div class="mt-3" id="medicationsSection" style="display: none;">
+                        <h3 data-i18n="suggested_medications">Suggested Medications (OTC)</h3>
+                        <div class="alert alert-warning">
+                            <small>⚠️ <strong>Disclaimer:</strong> These are over-the-counter suggestions. Consult a
+                                doctor if symptoms persist or you have allergies.</small>
+                        </div>
+                        <div id="medicationsContainer"></div>
+                    </div>
+
                     <!-- Recommended Tests -->
                     <div class="mt-3">
                         <h3 data-i18n="recommended_tests">Recommended Tests</h3>
@@ -335,6 +345,35 @@
                 });
             }
 
+            // Suggested Medications
+            const medicationsContainer = document.getElementById('medicationsContainer');
+            const medicationsSection = document.getElementById('medicationsSection');
+            medicationsContainer.innerHTML = '';
+
+            if (analysis.suggested_medications && analysis.suggested_medications.length > 0) {
+                medicationsSection.style.display = 'block';
+                analysis.suggested_medications.forEach(med => {
+                    const item = document.createElement('div');
+                    item.className = 'card mt-2';
+                    item.style.borderLeft = '4px solid #4CAF50'; // Green accent
+                    item.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <h4>💊 ${med.name}</h4>
+                            <span class="badge badge-success">OTC</span>
+                        </div>
+                        <p><strong>Purpose:</strong> ${med.purpose}</p>
+                        <p><strong>Dosage:</strong> ${med.dosage}</p>
+                        <p><strong>Duration:</strong> ${med.duration}</p>
+                        <div class="mt-1" style="color: #856404; background-color: #fff3cd; padding: 0.5rem; border-radius: 4px; font-size: 0.9em;">
+                            <strong>⚠️ Warning:</strong> ${med.warnings}
+                        </div>
+                    `;
+                    medicationsContainer.appendChild(item);
+                });
+            } else {
+                medicationsSection.style.display = 'none';
+            }
+
             // Recommended tests
             const testsContainer = document.getElementById('testsContainer');
             testsContainer.innerHTML = '';
@@ -372,6 +411,7 @@
         }
 
         // Speak results
+        // Speak results
         function speakResults() {
             if (!currentDiagnosisData) return;
 
@@ -381,6 +421,13 @@
                 text += medclinic.t('possible_diagnoses') + ': ';
                 currentDiagnosisData.possible_diagnoses.forEach((d, i) => {
                     text += `${i + 1}. ${d.condition}. ${d.description}. `;
+                });
+            }
+
+            if (currentDiagnosisData.suggested_medications && currentDiagnosisData.suggested_medications.length > 0) {
+                text += "Suggested medications include: ";
+                currentDiagnosisData.suggested_medications.forEach((m) => {
+                    text += `${m.name} for ${m.purpose}. `;
                 });
             }
 

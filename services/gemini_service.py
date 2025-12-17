@@ -3,6 +3,7 @@ from config import Config
 import json
 import logging
 from services.demo_diagnosis_service import DemoDiagnosisService
+from duckduckgo_search import DDGS
 
 logger = logging.getLogger(__name__)
 
@@ -27,8 +28,11 @@ class GeminiService:
             Dictionary with diagnosis analysis
         """
         try:
+            # Perform RAG: Get web search results
+            search_context = self._get_web_search_results(symptoms)
+            
             # Build the prompt
-            prompt = self._build_diagnosis_prompt(symptoms, medical_history, language)
+            prompt = self._build_diagnosis_prompt(symptoms, medical_history, language, search_context)
             
             logger.info(f"Sending prompt to Gemini AI for symptoms: {symptoms[:100]}...")
             
@@ -73,7 +77,25 @@ class GeminiService:
                 'error': str(e)
             }
     
-    def _build_diagnosis_prompt(self, symptoms, medical_history, language):
+
+    
+    def _get_web_search_results(self, symptoms):
+        """Get relevant medical info from web search"""
+        try:
+            query = f"medical symptoms diagnosis treatment {symptoms} over the counter medication"
+            results = DDGS().text(query, max_results=3)
+            
+            context = "Relevant Web Search Information:\n"
+            for r in results:
+                context += f"- {r['title']}: {r['body']}\n"
+            
+            logger.info(f"Retrieved {len(results)} search results for RAG")
+            return context
+        except Exception as e:
+            logger.warning(f"Web search failed: {e}")
+            return ""
+
+    def _build_diagnosis_prompt(self, symptoms, medical_history, language, search_context=""):
         """Build the prompt for Gemini AI"""
         
         language_map = {
@@ -86,49 +108,72 @@ class GeminiService:
         
         lang_name = language_map.get(language, 'English')
         
-        prompt = f"""You are an AI medical assistant helping with preliminary diagnosis. 
-Analyze the following patient information and provide a detailed medical assessment.
-
-IMPORTANT: 
-- This is for informational purposes only and NOT a replacement for professional medical advice
-- Always recommend consulting a healthcare professional
-- Flag any critical or emergency conditions
-- Provide confidence scores (0-100) for each possible diagnosis
-- Respond in {lang_name}
+        prompt = f"""You are an experienced and empathetic medical diagnostician (Dr. AI). 
+Your goal is to analyze patient symptoms and provide a preliminary medical assessment using step-by-step clinical reasoning.
 
 Patient Symptoms:
 {symptoms}
 """
         
+
+        
         if medical_history:
             prompt += f"\nMedical History:\n{json.dumps(medical_history, indent=2)}\n"
+            
+        if search_context:
+            prompt += f"\n{search_context}\n"
         
-        prompt += """
-Please provide your analysis in the following JSON format:
-{
+        prompt += f"""
+Instructions:
+1. **Analyze**: Carefully review the symptoms and medical history. Consider common and rare conditions.
+2. **Reason**: Think step-by-step about what could be causing these symptoms. Rule out unlikely causes.
+3. **Assess**: Identify the most likely diagnoses and potential critical emergency signs.
+4. **Suggest**: Recommend appropriate tests and *Over-the-Counter (OTC)* medications if applicable.
+5. **Output**:  Provide your final assessment in the specified JSON format.
+
+IMPORTANT SAFETY & ETHICAL GUIDELINES:
+- This is for informational purposes only. ALWAYS emphasize this is not a substitute for professional medical advice.
+- Suggested Medications: 
+    - ONLY suggest Over-the-Counter (OTC) medications (e.g., Ibuprofen, Acetaminophen, Antihistamines). 
+    - DO NOT suggest prescription-only medications (e.g., Antibiotics, Steroids) unless you explicitly state "Consult a doctor for prescription".
+    - Explain WHY each medication is suggested.
+    - Include clear dosage instructions, duration, and warnings (e.g., "Consult a doctor if symptoms persist").
+- Critical Flags: Immediately flag any symptoms indicating a life-threatening emergency (e.g., heart attack, stroke).
+
+Response Format (JSON ONLY):
+{{
     "possible_diagnoses": [
-        {
-            "condition": "condition name",
+        {{
+            "condition": "Name of the condition",
             "confidence": 85,
-            "description": "brief description",
+            "description": "Clear explanation of why this diagnosis is likely based on symptoms.",
             "severity": "mild/moderate/severe"
-        }
+        }}
+    ],
+    "suggested_medications": [
+        {{
+            "name": "Generic Name (Brand Name example)",
+            "purpose": "What symptom this treats",
+            "dosage": "General dosage guideline (e.g., 1 tablet every 4-6 hours)",
+            "duration": "Max duration before seeking help",
+            "warnings": "Side effects or contraindications (e.g., do not take if pregnant)"
+        }}
     ],
     "recommended_tests": [
-        {
-            "test": "test name",
-            "reason": "why this test is recommended",
+        {{
+            "test": "Name of the test",
+            "reason": "Why this test is needed",
             "urgency": "routine/urgent/emergency"
-        }
+        }}
     ],
-    "recommended_specialists": ["specialist type"],
-    "critical_flags": ["any critical conditions or red flags"],
+    "recommended_specialists": ["Specialist Name"],
+    "critical_flags": ["Detailed warning if any red flags found"],
     "emergency_level": "normal/moderate/high/critical",
-    "general_advice": "general health advice",
-    "disclaimer": "medical disclaimer"
-}
+    "general_advice": "Lifestyle or home care advice",
+    "disclaimer": "Standard medical disclaimer statement"
+}}
 
-Provide ONLY the JSON response, no additional text.
+Respond in {lang_name}. Provide ONLY the valid JSON.
 """
         return prompt
     
@@ -160,6 +205,9 @@ Provide ONLY the JSON response, no additional text.
                     'description': 'Based on the symptoms provided, further medical evaluation is recommended.',
                     'severity': 'moderate'
                 }]
+            
+            if 'suggested_medications' not in analysis:
+                analysis['suggested_medications'] = []
             
             if 'recommended_tests' not in analysis or not analysis['recommended_tests']:
                 analysis['recommended_tests'] = [{

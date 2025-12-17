@@ -16,6 +16,7 @@ class Diagnosis:
             'medical_images': data.get('medical_images', []),
             'ai_analysis': data.get('ai_analysis', {}),
             'possible_diagnoses': data.get('possible_diagnoses', []),
+            'suggested_medications': data.get('suggested_medications', []),
             'confidence_scores': data.get('confidence_scores', {}),
             'recommended_tests': data.get('recommended_tests', []),
             'recommended_specialists': data.get('recommended_specialists', []),

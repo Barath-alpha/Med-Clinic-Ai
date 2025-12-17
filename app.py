@@ -10,6 +10,10 @@ from routes.patient_routes import patient_bp
 from routes.diagnosis_routes import diagnosis_bp
 from routes.emergency_routes import emergency_bp
 from routes.insurance_routes import insurance_bp
+from routes.auth_routes import auth_bp
+from models.user import User
+from flask_login import LoginManager, current_user
+from flask_bcrypt import Bcrypt
 
 # Configure logging
 logging.basicConfig(
@@ -25,6 +29,16 @@ app.config.from_object(Config)
 # Enable CORS
 CORS(app)
 
+# Initialize extensions
+bcrypt = Bcrypt(app)
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'auth.login'
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.find_by_id(user_id)
+
 # Initialize database connection
 try:
     db_manager.connect()
@@ -37,11 +51,14 @@ app.register_blueprint(patient_bp, url_prefix='/api/patient')
 app.register_blueprint(diagnosis_bp, url_prefix='/api/diagnosis')
 app.register_blueprint(emergency_bp, url_prefix='/api/emergency')
 app.register_blueprint(insurance_bp, url_prefix='/api/insurance')
+app.register_blueprint(auth_bp, url_prefix='/api/auth')
 
 # Serve static files
 @app.route('/')
 def index():
     """Serve the main page"""
+    if not current_user.is_authenticated:
+        return send_from_directory('static', 'auth.html')
     return send_from_directory('static', 'index.html')
 
 @app.route('/<path:path>')
@@ -66,7 +83,7 @@ def health_check():
     """Health check endpoint"""
     return {
         'status': 'healthy',
-        'database': 'connected' if db_manager._db else 'disconnected'
+        'database': 'connected' if db_manager._db is not None else 'disconnected'
     }
 
 if __name__ == '__main__':
