@@ -3,6 +3,7 @@ from config import Config
 import json
 import logging
 from duckduckgo_search import DDGS
+from services.local_medical_knowledge import get_diagnosis_from_local_knowledge
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +68,12 @@ class GeminiService:
         except Exception as e:
             logger.error(f"Error in Gemini analysis: {str(e)}", exc_info=True)
             
-            # Return meaningful fallback data
+            # Check if it's a quota error - use local knowledge
+            if '429' in str(e) or 'quota' in str(e).lower() or 'exceeded' in str(e).lower():
+                logger.warning("Gemini API quota exceeded - using local medical knowledge base")
+                return self._use_local_knowledge(symptoms)
+            
+            # For other errors, return meaningful fallback data
             return {
                 'possible_diagnoses': [{
                     'condition': 'Medical Evaluation Needed',
@@ -86,6 +92,46 @@ class GeminiService:
                 'critical_flags': [],
                 'emergency_level': 'normal',
                 'general_advice': 'Please schedule an appointment with a healthcare provider to discuss your symptoms.',
+                'error': str(e)
+            }
+    
+    def _use_local_knowledge(self, symptoms):
+        """Use local medical knowledge base when API is unavailable"""
+        try:
+            logger.info(f"Using local medical knowledge for: {symptoms[:100]}")
+            
+            # Get diagnosis from local knowledge
+            local_data = get_diagnosis_from_local_knowledge(symptoms)
+            
+            # Format it to match expected structure
+            return {
+                'possible_diagnoses': local_data.get('conditions', []),
+                'suggested_medications': local_data.get('medications', []),
+                'home_remedies': local_data.get('home_remedies', []),
+                'recommended_tests': local_data.get('tests', []),
+                'recommended_specialists': local_data.get('specialists', []),
+                'critical_flags': local_data.get('critical_flags', []),
+                'emergency_level': local_data.get('emergency_level', 'normal'),
+                'general_advice': 'This analysis is based on local medical knowledge. For personalized advice, please consult a healthcare professional.',
+                'disclaimer': 'This is a preliminary assessment using local medical knowledge and should not replace professional medical advice.',
+                'source': 'local_knowledge_base'
+            }
+        except Exception as e:
+            logger.error(f"Error using local knowledge: {str(e)}")
+            return {
+                'possible_diagnoses': [{
+                    'condition': 'Medical Evaluation Needed',
+                    'confidence': 50,
+                    'description': 'Please consult a healthcare professional.',
+                    'severity': 'moderate'
+                }],
+                'suggested_medications': [],
+                'home_remedies': [],
+                'recommended_tests': [],
+                'recommended_specialists': ['General Physician'],
+                'critical_flags': [],
+                'emergency_level': 'normal',
+                'general_advice': 'Please consult with a healthcare provider.',
                 'error': str(e)
             }
     
