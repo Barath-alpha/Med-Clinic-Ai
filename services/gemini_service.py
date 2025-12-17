@@ -185,6 +185,14 @@ Response Format (JSON ONLY):
             "warnings": "Side effects or contraindications (e.g., do not take if pregnant)"
         }}
     ],
+    "home_remedies": [
+        {{
+            "remedy": "Name of home remedy or lifestyle change",
+            "instructions": "How to apply or implement this remedy",
+            "effectiveness": "What this helps with",
+            "precautions": "Any warnings or when to avoid"
+        }}
+    ],
     "recommended_tests": [
         {{
             "test": "Name of the test",
@@ -195,9 +203,24 @@ Response Format (JSON ONLY):
     "recommended_specialists": ["Specialist Name"],
     "critical_flags": ["Detailed warning if any red flags found"],
     "emergency_level": "normal/moderate/high/critical",
-    "general_advice": "Lifestyle or home care advice",
+    "general_advice": "Detailed lifestyle, diet, and self-care advice for managing this condition at home. Include rest recommendations, hydration, dietary changes, when to seek medical help, and what to avoid.",
     "disclaimer": "Standard medical disclaimer statement"
 }}
+
+**IMPORTANT INSTRUCTIONS FOR GENERAL (NON-EMERGENCY) CONDITIONS**:
+- For common conditions like cold, flu, headache, minor pain, allergies:
+    1. Provide 2-3 effective home remedies with clear instructions
+    2. Suggest appropriate OTC medications with proper dosages
+    3. Include lifestyle advice (rest, hydration, diet, activity modifications)
+    4. Specify when symptoms should improve and when to see a doctor
+    5. List warning signs that would require medical attention
+
+- For moderate conditions that need monitoring:
+    1. Set emergency_level to "moderate" or "high" (not critical unless life-threatening)
+    2. Provide home care instructions while emphasizing medical consultation
+    3. Suggest timeline for seeking professional help
+
+- Only set emergency_level to "critical" for TRUE EMERGENCIES (life-threatening conditions)
 
 Respond in {lang_name}. Provide ONLY the valid JSON.
 """
@@ -234,6 +257,9 @@ Respond in {lang_name}. Provide ONLY the valid JSON.
             
             if 'suggested_medications' not in analysis:
                 analysis['suggested_medications'] = []
+            
+            if 'home_remedies' not in analysis:
+                analysis['home_remedies'] = []
             
             if 'recommended_tests' not in analysis or not analysis['recommended_tests']:
                 analysis['recommended_tests'] = [{

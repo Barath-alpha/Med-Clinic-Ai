@@ -175,6 +175,12 @@
                         <div id="medicationsContainer"></div>
                     </div>
 
+                    <!-- Home Remedies -->
+                    <div class="mt-3" id="homeRemediesSection" style="display: none;">
+                        <h3>🏠 Home Remedies & Self-Care</h3>
+                        <div id="homeRemediesContainer"></div>
+                    </div>
+
                     <!-- Recommended Tests -->
                     <div class="mt-3">
                         <h3 data-i18n="recommended_tests">Recommended Tests</h3>
@@ -488,6 +494,31 @@
                 });
             } else {
                 medicationsSection.style.display = 'none';
+            }
+
+            // Home Remedies
+            const homeRemediesContainer = document.getElementById('homeRemediesContainer');
+            const homeRemediesSection = document.getElementById('homeRemediesSection');
+            homeRemediesContainer.innerHTML = '';
+
+            if (analysis.home_remedies && analysis.home_remedies.length > 0) {
+                homeRemediesSection.style.display = 'block';
+                analysis.home_remedies.forEach(remedy => {
+                    const item = document.createElement('div');
+                    item.className = 'card mt-2';
+                    item.style.borderLeft = '4px solid #2196F3'; // Blue accent
+                    item.innerHTML = `
+                        <h4>🌿 ${remedy.remedy}</h4>
+                        <p><strong>Instructions:</strong> ${remedy.instructions}</p>
+                        <p><strong>Effectiveness:</strong> ${remedy.effectiveness}</p>
+                        ${remedy.precautions ? `<div class="mt-1" style="color: #856404; background-color: #fff3cd; padding: 0.5rem; border-radius: 4px; font-size: 0.9em;">
+                            <strong>⚠️ Precautions:</strong> ${remedy.precautions}
+                        </div>` : ''}
+                    `;
+                    homeRemediesContainer.appendChild(item);
+                });
+            } else {
+                homeRemediesSection.style.display = 'none';
             }
 
             // Recommended tests
