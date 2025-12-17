@@ -12,6 +12,7 @@ from routes.emergency_routes import emergency_bp
 from routes.insurance_routes import insurance_bp
 from routes.auth_routes import auth_bp
 from routes.lab_report_routes import lab_report_bp
+from routes.profile_routes import profile_bp
 from models.user import User
 from flask_login import LoginManager, current_user
 from flask_bcrypt import Bcrypt
@@ -54,6 +55,7 @@ app.register_blueprint(emergency_bp, url_prefix='/api/emergency')
 app.register_blueprint(insurance_bp, url_prefix='/api/insurance')
 app.register_blueprint(auth_bp, url_prefix='/api/auth')
 app.register_blueprint(lab_report_bp, url_prefix='/api/lab-report')
+app.register_blueprint(profile_bp, url_prefix='/api')
 
 # Serve static files
 @app.route('/')

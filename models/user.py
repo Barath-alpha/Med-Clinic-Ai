@@ -11,6 +11,14 @@ class User(UserMixin):
         self.email = user_data.get('email')
         self.name = user_data.get('name')
         
+        # Health profile fields
+        self.age = user_data.get('age')
+        self.blood_group = user_data.get('blood_group')
+        self.allergies = user_data.get('allergies', [])
+        self.chronic_conditions = user_data.get('chronic_conditions', [])
+        self.current_medications = user_data.get('current_medications', [])
+        self.emergency_contact = user_data.get('emergency_contact', {'name': '', 'phone': ''})
+        
     @staticmethod
     def create(name, email, password):
         """Create a new user"""
@@ -21,7 +29,13 @@ class User(UserMixin):
             'email': email,
             'password': password_hash,
             'created_at': datetime.utcnow(),
-            'is_active': True
+            'is_active': True,
+            'age': None,
+            'blood_group': None,
+            'allergies': [],
+            'chronic_conditions': [],
+            'current_medications': [],
+            'emergency_contact': {'name': '', 'phone': ''}
         }
         
         db = get_database()
