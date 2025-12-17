@@ -14,7 +14,7 @@ class GeminiService:
         genai.configure(api_key=Config.GEMINI_API_KEY)
         
         # Use Gemini 2.0 Flash for better accuracy and performance
-        self.model = genai.GenerativeModel('gemini-2.0-flash-exp')
+        self.model = genai.GenerativeModel('gemini-2.0-flash')
         
         logger.info("Gemini 2.0 Flash service initialized successfully")
     
