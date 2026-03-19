@@ -4,186 +4,428 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MedClinic AI - AI-Powered Medical Diagnosis</title>
-    <link rel="stylesheet" href="/css/styles.css">
-    <link rel="stylesheet" href="/css/components.css">
+    <title>MedClinic AI - Next Gen Healthcare</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 
-<body>
-    <!-- Navigation -->
+<body data-theme="light">
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="bg-shape shape-1"></div>
+        <div class="bg-shape shape-2"></div>
+        <div class="bg-shape shape-3"></div>
+    </div>
+
+    <!-- Navbar -->
     <nav class="navbar">
         <div class="container navbar-container">
-            <div class="navbar-brand">🏥 MedClinic AI</div>
+            <div class="navbar-brand">
+                <i class="fa-solid fa-heart-pulse"></i> MedClinic AI
+            </div>
+
             <ul class="navbar-menu">
-                <li><a href="/" class="navbar-link" data-i18n="nav_home">Home</a></li>
+                <li><a href="/" class="navbar-link active" data-i18n="nav_home">Home</a></li>
                 <li><a href="/dashboard.html" class="navbar-link" data-i18n="nav_dashboard">Dashboard</a></li>
-                <li><a href="/diagnosis.html" class="navbar-link" data-i18n="nav_diagnosis">Diagnosis</a></li>
-                <li><a href="/lab_report.html" class="navbar-link">Lab Reports</a></li>
-                <li><a href="/emergency.html" class="navbar-link" data-i18n="nav_emergency">Emergency</a></li>
-                <li><a href="/insurance.html" class="navbar-link" data-i18n="nav_insurance">Insurance</a></li>
-                <li><a href="/profile.html" class="navbar-link">👤 Profile</a></li>
-                <li>
-                    <div class="language-selector">
-                        <button class="language-btn" id="languageBtn">
-                            <span id="currentLang">🌐 EN</span>
-                        </button>
-                        <div class="language-dropdown" id="languageDropdown">
-                            <div class="language-option" onclick="selectLanguage('en')">🇬🇧 English</div>
-                            <div class="language-option" onclick="selectLanguage('hi')">🇮🇳 हिंदी</div>
-                            <div class="language-option" onclick="selectLanguage('ta')">🇮🇳 தமிழ்</div>
-                            <div class="language-option" onclick="selectLanguage('te')">🇮🇳 తెలుగు</div>
-                            <div class="language-option" onclick="selectLanguage('es')">🇪🇸 Español</div>
-                        </div>
-                    </div>
-                </li>
-                <li>
-                    <button class="theme-toggle" onclick="medclinic.toggleTheme()" title="Toggle Theme">
-                        <span id="themeIcon">🌙</span>
-                    </button>
-                </li>
+                <li><a href="/diagnosis.html" class="navbar-link" style="color: var(--primary-color);"><b>CHECK
+                            UP</b></a></li>
+                <li><a href="/pricing.html" class="navbar-link"><i class="fa-solid fa-crown"></i> Pricing</a></li>
             </ul>
+
+            <!-- Profile Avatar -->
+            <div style="position: relative;">
+                <img id="userAvatar" src="https://ui-avatars.com/api/?name=User&background=random"
+                    style="width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid var(--primary-color);"
+                    onclick="toggleProfileDropdown()" alt="Profile">
+
+                <!-- Avatar Selection Dropdown -->
+                <div id="profileDropdown"
+                    style="display:none; position:absolute; top:50px; right:0; background:var(--bg-primary); padding:15px; border-radius:12px; box-shadow:var(--shadow-lg); width: 260px; z-index: 1000; border: 1px solid var(--border-color);">
+                    <!-- User Info Section -->
+                    <div
+                        style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px; text-align: center;">
+                        <h4 id="dropdownName" style="margin: 0; color: var(--text-primary); font-size: 1.1rem;">User
+                        </h4>
+                        <p id="dropdownEmail"
+                            style="margin: 5px 0 10px; font-size: 0.85rem; color: var(--text-secondary); word-break: break-all;">
+                            user@example.com</p>
+                        <a href="/profile.html" class="btn btn-sm btn-outline"
+                            style="width: 100%; display: block; text-align: center;">
+                            <i class="fa-solid fa-user-pen"></i> Edit Profile
+                        </a>
+                    </div>
+
+                    <div
+                        style="font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">
+                        Choose Avatar</div>
+                    <div class="grid grid-3" style="column-gap: 10px; row-gap: 10px;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
+                            onclick="changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka"
+                            onclick="changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Bob" onclick="changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mittens"
+                            onclick="changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Caleb" onclick="changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://ui-avatars.com/api/?name=Me&background=random"
+                            onclick="changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline" style="padding: 0.5rem;" onclick="toggleLangDropdown()">🇺🇸 EN</button>
+            <div id="langDropdown"
+                style="display:none; position:absolute; top:60px; right:60px; background:var(--bg-primary); padding:10px; border-radius:10px; box-shadow:var(--shadow-lg); z-index: 1000;">
+                <div onclick="medFeatures.lang.switch('en');toggleLangDropdown()" style="padding:5px; cursor:pointer;">
+                    🇺🇸 English</div>
+                <div onclick="medFeatures.lang.switch('hi');toggleLangDropdown()" style="padding:5px; cursor:pointer;">
+                    🇮🇳 Hindi</div>
+                <div onclick="medFeatures.lang.switch('es');toggleLangDropdown()" style="padding:5px; cursor:pointer;">
+                    🇪🇸 Spanish</div>
+            </div>
+            <button class="btn btn-outline" style="padding: 0.5rem;" onclick="medclinic.toggleTheme()">🌙</button>
+        </div>
         </div>
     </nav>
 
     <!-- Hero Section -->
-    <section class="hero">
+    <section class="hero-section">
         <div class="container hero-content">
-            <h1 data-i18n="hero_title">AI-Powered Medical Diagnosis Assistant</h1>
-            <p data-i18n="hero_subtitle">Get instant health insights with advanced AI technology</p>
-            <div class="flex justify-center gap-2">
-                <a href="/diagnosis.html" class="btn btn-primary btn-lg" data-i18n="hero_cta">Start Diagnosis</a>
-                <a href="/emergency.html" class="btn btn-danger btn-lg">🚑 Emergency</a>
+            <div class="grid grid-2" style="align-items: center;">
+                <div style="z-index: 2;">
+                    <div
+                        style="background: rgba(99,102,241,0.1); color: var(--primary-color); padding: 5px 15px; border-radius: 20px; display: inline-block; margin-bottom: 1rem; font-weight: 600; backdrop-filter: blur(5px);">
+                        ✨ New: E-Prescriptions</div>
+                    <h1 class="hero-title" data-i18n="hero_title">Your Personal AI<br>Health Assistant</h1>
+                    <p class="hero-subtitle" data-i18n="hero_subtitle">
+                        Experience the future of healthcare with instant AI diagnosis, smart medicine identification,
+                        and secure consultations.
+                    </p>
+
+                    <div class="hero-buttons">
+                        <a href="/diagnosis.html" class="btn btn-primary btn-lg btn-glow" data-i18n="btn_start">Start AI
+                            Diagnosis</a>
+                        <a href="#insurance" class="btn btn-outline btn-lg"
+                            style="background: rgba(255,255,255,0.5); backdrop-filter: blur(5px);">Track Claim</a>
+                    </div>
+                </div>
+
+                <!-- Floating Glass Cards -->
+                <div
+                    style="position: relative; height: 500px; display: flex; align-items: center; justify-content: center;">
+                    <div class="glass-card floating-element"
+                        style="position: absolute; top: 10%; right: 0; width: 280px; z-index: 2;">
+                        <div class="feature-icon-wrapper"><i class="fa-solid fa-robot"></i></div>
+                        <h3>AI Analysis</h3>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary);">Diagnosis Complete (99% Acc)</p>
+                        <div
+                            style="height: 4px; background: #e2e8f0; border-radius: 2px; margin-top: 10px; overflow:hidden;">
+                            <div style="height: 100%; width: 99%; background: var(--success-color);"></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card floating-element-delay"
+                        style="position: absolute; bottom: 10%; left: 0; width: 300px; z-index: 3;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h4 style="color: var(--primary-color);">Rx Prescription</h4>
+                            <span class="badge badge-success">Signed</span>
+                        </div>
+                        <div style="font-family: monospace; font-size: 0.9rem; color: var(--text-secondary);">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Patient:</span> <strong>User</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                                <span>Meds:</span> <strong>Amoxicillin</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Features Section -->
+    <!-- Features Grid -->
     <section class="section">
         <div class="container">
-            <h2 class="text-center mb-4">Our Features</h2>
-            <div class="feature-grid">
-                <div class="feature-card fade-in">
-                    <div class="feature-icon">🤖</div>
-                    <h3 data-i18n="feature_ai_title">AI Diagnosis</h3>
-                    <p data-i18n="feature_ai_desc">Advanced AI analyzes your symptoms for accurate diagnosis</p>
-                </div>
-                <div class="feature-card fade-in">
-                    <div class="feature-icon">🎤</div>
-                    <h3 data-i18n="feature_voice_title">Voice Input</h3>
-                    <p data-i18n="feature_voice_desc">Speak your symptoms naturally in your language</p>
-                </div>
-                <div class="feature-card fade-in">
-                    <div class="feature-icon">🚑</div>
-                    <h3 data-i18n="feature_emergency_title">Emergency Services</h3>
-                    <p data-i18n="feature_emergency_desc">Quick access to ambulance and nearby hospitals</p>
-                </div>
-                <div class="feature-card fade-in">
-                    <div class="feature-icon">💰</div>
-                    <h3 data-i18n="feature_insurance_title">Insurance Coverage</h3>
-                    <p data-i18n="feature_insurance_desc">Estimate costs and check insurance coverage</p>
-                </div>
-                <div class="feature-card fade-in">
-                    <div class="feature-icon">🧪</div>
-                    <h3>Lab Report Analyzer</h3>
-                    <p>Upload and analyze lab reports with AI-powered interpretation</p>
-                </div>
+            <h2 class="text-center mb-4 hero-title" style="font-size: 2.5rem; text-align: center;">Our Services</h2>
+            <div class="grid grid-3" style="row-gap: 2rem;">
+                <a href="/diagnosis.html" class="feature-box diagnosis reveal">
+                    <div class="feature-box-icon"><i class="fa-solid fa-stethoscope"></i></div>
+                    <h3>Symptom Diagnosis</h3>
+                    <p>AI-powered checking of your symptoms with instant analysis.</p>
+                </a>
+                <a href="/medicine.html" class="feature-box medicine reveal" style="transition-delay: 0.1s;">
+                    <div class="feature-box-icon"><i class="fa-solid fa-pills"></i></div>
+                    <h3>Medicine ID</h3>
+                    <p>Identify pills and get dosage info by uploading a photo.</p>
+                </a>
+                <a href="/lab_report.html" class="feature-box lab reveal" style="transition-delay: 0.2s;">
+                    <div class="feature-box-icon"><i class="fa-solid fa-flask"></i></div>
+                    <h3>Lab Reports</h3>
+                    <p>Analyze and understand your medical lab test reports instantly.</p>
+                </a>
+                <a href="/consultation.html" class="feature-box consult reveal" style="transition-delay: 0.3s;">
+                    <div class="feature-box-icon"><i class="fa-solid fa-user-doctor"></i></div>
+                    <h3>Consult Doctor</h3>
+                    <p>Connect with top specialists via video call 24/7.</p>
+                </a>
+                <a href="/emergency.html" class="feature-box emergency reveal" style="transition-delay: 0.4s;">
+                    <div class="feature-box-icon"><i class="fa-solid fa-truck-medical"></i></div>
+                    <h3>Emergency</h3>
+                    <p>Quick access to ambulance and nearby hospitals.</p>
+                </a>
+                <a href="/insurance.html" class="feature-box insurance reveal" style="transition-delay: 0.5s;">
+                    <div class="feature-box-icon"><i class="fa-solid fa-shield-heart"></i></div>
+                    <h3>Insurance</h3>
+                    <p>Check claim status and estimate treatment costs.</p>
+                </a>
             </div>
         </div>
     </section>
 
-    <!-- How It Works -->
-    <section class="section" style="background: var(--bg-secondary);">
+    <!-- Insurance -->
+    <section class="section insurance-section" id="insurance">
         <div class="container">
-            <h2 class="text-center mb-4">How It Works</h2>
-            <div class="progress-steps">
-                <div class="progress-step completed">
-                    <div class="progress-step-circle">1</div>
-                    <span>Describe Symptoms</span>
-                </div>
-                <div class="progress-step">
-                    <div class="progress-step-circle">2</div>
-                    <span>AI Analysis</span>
-                </div>
-                <div class="progress-step">
-                    <div class="progress-step-circle">3</div>
-                    <span>Get Results</span>
-                </div>
-                <div class="progress-step">
-                    <div class="progress-step-circle">4</div>
-                    <span>Take Action</span>
+            <div class="insurance-card reveal">
+                <div class="grid grid-2" style="align-items: center;">
+                    <div>
+                        <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Insurance Made Simple</h2>
+                        <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 2rem;">Verify
+                            eligibility and track claims in real-time with our integrated insurance portal.</p>
+
+                        <div class="glass-card" style="padding: 1.5rem; border: 1px solid rgba(99, 102, 241, 0.3);">
+                            <label data-i18n="label_insurance"
+                                style="display: block; margin-bottom: 0.5rem;"><strong>Check Claim
+                                    Status</strong></label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="text" id="claimInput" class="form-input" placeholder="Enter Claim ID"
+                                    style="background: rgba(255,255,255,0.8);">
+                                <button id="claimBtn" class="btn btn-primary btn-glow"
+                                    onclick="medFeatures.insurance.checkStatus()">Check</button>
+                            </div>
+                            <div id="claimResult" style="margin-top: 10px; display: none;"></div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; position: relative;">
+                        <div class="bg-shape shape-3"
+                            style="width: 200px; height: 200px; top: 50%; left: 50%; transform: translate(-50%, -50%); filter: blur(60px);">
+                        </div>
+                        <div style="position: relative; z-index: 2;">
+                            <i class="fa-solid fa-shield-cat"
+                                style="font-size: 10rem; background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; color: transparent;"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Call to Action -->
+    <!-- Ratings -->
     <section class="section">
-        <div class="container text-center">
-            <div class="card card-glass" style="max-width: 600px; margin: 0 auto;">
-                <h2>Ready to Get Started?</h2>
-                <p>Experience the future of healthcare with AI-powered diagnosis</p>
-                <a href="/diagnosis.html" class="btn btn-primary btn-lg">Start Your Diagnosis Now</a>
+        <div class="container">
+            <h2 class="text-center mb-4 hero-title" style="font-size: 2.5rem; text-align: center;"
+                data-i18n="feedback_title">Top Rated Specialists</h2>
+            <div class="grid grid-4" style="gap: 1.5rem;">
+                <div class="glass-card text-center reveal" id="doc-Sarah">
+                    <div style="position: relative; display: inline-block;">
+                        <img src="https://ui-avatars.com/api/?name=Sarah+Smith&background=random"
+                            style="width: 80px; height: 80px; border-radius: 50%; margin-bottom: 1rem; border: 3px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                        <span
+                            style="position: absolute; bottom: 15px; right: 0; background: #10b981; width: 15px; height: 15px; border-radius: 50%; border: 2px solid white;"></span>
+                    </div>
+                    <h4>Dr. Sarah</h4>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Cardiologist</p>
+                    <div class="stars" style="color: #fbbf24; cursor: pointer;"
+                        onclick="medFeatures.feedback.submitRating('Sarah', 5)">⭐⭐⭐⭐⭐</div>
+                </div>
+                <div class="glass-card text-center reveal" id="doc-Raj" style="transition-delay: 0.1s;">
+                    <div style="position: relative; display: inline-block;">
+                        <img src="https://ui-avatars.com/api/?name=Raj+Patel&background=random"
+                            style="width: 80px; height: 80px; border-radius: 50%; margin-bottom: 1rem; border: 3px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                        <span
+                            style="position: absolute; bottom: 15px; right: 0; background: #10b981; width: 15px; height: 15px; border-radius: 50%; border: 2px solid white;"></span>
+                    </div>
+                    <h4>Dr. Raj</h4>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Neurologist</p>
+                    <div class="stars" style="color: #fbbf24; cursor: pointer;"
+                        onclick="medFeatures.feedback.submitRating('Raj', 4)">⭐⭐⭐⭐⭐</div>
+                </div>
+                <div class="glass-card text-center reveal" id="doc-Emily" style="transition-delay: 0.2s;">
+                    <div style="position: relative; display: inline-block;">
+                        <img src="https://ui-avatars.com/api/?name=Emily+Chen&background=random"
+                            style="width: 80px; height: 80px; border-radius: 50%; margin-bottom: 1rem; border: 3px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                        <span
+                            style="position: absolute; bottom: 15px; right: 0; background: #94a3b8; width: 15px; height: 15px; border-radius: 50%; border: 2px solid white;"></span>
+                    </div>
+                    <h4>Dr. Emily</h4>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Pediatrician</p>
+                    <div class="stars" style="color: #fbbf24; cursor: pointer;"
+                        onclick="medFeatures.feedback.submitRating('Emily', 5)">⭐⭐⭐⭐⭐</div>
+                </div>
+                <div class="glass-card text-center reveal" id="doc-Mike" style="transition-delay: 0.3s;">
+                    <div style="position: relative; display: inline-block;">
+                        <img src="https://ui-avatars.com/api/?name=Mike+Ross&background=random"
+                            style="width: 80px; height: 80px; border-radius: 50%; margin-bottom: 1rem; border: 3px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                        <span
+                            style="position: absolute; bottom: 15px; right: 0; background: #10b981; width: 15px; height: 15px; border-radius: 50%; border: 2px solid white;"></span>
+                    </div>
+                    <h4>Dr. Mike</h4>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Dermatologist</p>
+                    <div class="stars" style="color: #fbbf24; cursor: pointer;"
+                        onclick="medFeatures.feedback.submitRating('Mike', 5)">⭐⭐⭐⭐⭐</div>
+                </div>
             </div>
         </div>
     </section>
+
+    <script>
+        // Scroll Reveal Animation
+        window.addEventListener('scroll', reveal);
+
+        function reveal() {
+            var reveals = document.querySelectorAll('.reveal');
+
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 150;
+
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add('active');
+                }
+            }
+        }
+
+        // Trigger once on load
+        reveal();
+    </script>
 
     <!-- Footer -->
-    <footer style="background: var(--bg-secondary); padding: 2rem 0; margin-top: 3rem; text-align: center;">
+    <footer class="footer">
         <div class="container">
-            <p style="color: var(--text-secondary);">
-                <strong>Disclaimer:</strong> This is an AI-powered preliminary diagnosis tool.
-                Always consult with qualified healthcare professionals for medical advice.
-            </p>
-            <p style="color: var(--text-tertiary); margin-top: 1rem;">
-                © 2024 MedClinic AI. All rights reserved.
-            </p>
+            <div class="footer-content">
+                <div class="footer-col">
+                    <h4
+                        style="font-size: 1.5rem; color: var(--primary-color); display: flex; align-items: center; gap: 10px;">
+                        <i class="fa-solid fa-heart-pulse"></i> MedClinic AI
+                    </h4>
+                    <p style="color: var(--text-secondary); line-height: 1.6;">
+                        Your trusted AI health companion. Providing accessible, accurate, and instant healthcare
+                        solutions for everyone.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-btn"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#" class="social-btn"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="social-btn"><i class="fa-brands fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/dashboard.html">Dashboard</a></li>
+                        <li><a href="/diagnosis.html">Symptom Checker</a></li>
+                        <li><a href="/medicine.html">Medicine ID</a></li>
+                        <li><a href="/consultation.html">Find a Doctor</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Legal & Support</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Terms & Conditions</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Contact Info</h4>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fa-solid fa-envelope" style="width: 20px;"></i>
+                                support@medclinic.ai</a></li>
+                        <li><a href="#"><i class="fa-solid fa-phone" style="width: 20px;"></i> +1 (555) 123-4567</a>
+                        </li>
+                        <li><a href="#"><i class="fa-solid fa-location-dot" style="width: 20px;"></i> 123 Health Ave,
+                                Medical District, NY</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 MedClinic AI. All rights reserved.</p>
+            </div>
         </div>
     </footer>
 
     <!-- Scripts -->
     <script src="/js/translations.js"></script>
-    <script src="/js/main.js"></script>
     <script src="/js/voice.js"></script>
+    <script src="/js/chat.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/features.js"></script>
     <script>
-        // Language selector toggle
-        document.getElementById('languageBtn').addEventListener('click', () => {
-            document.getElementById('languageDropdown').classList.toggle('active');
-        });
+        function toggleLangDropdown() {
+            const d = document.getElementById('langDropdown');
+            d.style.display = d.style.display === 'block' ? 'none' : 'block';
+        }
 
-        // Close dropdown when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('.language-selector')) {
-                document.getElementById('languageDropdown').classList.remove('active');
+        // Profile Avatar Logic
+        function toggleProfileDropdown() {
+            const d = document.getElementById('profileDropdown');
+            d.style.display = d.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function changeAvatar(src) {
+            document.getElementById('userAvatar').src = src;
+            toggleProfileDropdown();
+            // Optional: Save to localStorage
+            localStorage.setItem('userAvatar', src);
+        }
+
+        // Restore avatar and load user data
+        document.addEventListener('DOMContentLoaded', async () => {
+            const saved = localStorage.getItem('userAvatar');
+            if (saved) document.getElementById('userAvatar').src = saved;
+
+            // Load User Data
+            try {
+                const response = await fetch('/api/profile');
+                const data = await response.json();
+
+                if (data.success && data.profile) {
+                    const profile = data.profile;
+                    const name = profile.name || 'User';
+
+                    // Update Dropdown
+                    document.getElementById('dropdownName').textContent = name;
+                    document.getElementById('dropdownEmail').textContent = profile.email || '';
+
+                    // If no saved avatar, generate one from name
+                    if (!saved) {
+                        const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random`;
+                        document.getElementById('userAvatar').src = avatarUrl;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error);
             }
+
+            // Re-trigger scroll reveal for dynamic content
+            setTimeout(reveal, 100);
         });
-
-        function selectLanguage(lang) {
-            medclinic.changeLanguage(lang);
-            const langNames = {
-                'en': '🌐 EN',
-                'hi': '🌐 HI',
-                'ta': '🌐 TA',
-                'te': '🌐 TE',
-                'es': '🌐 ES'
-            };
-            document.getElementById('currentLang').textContent = langNames[lang];
-            document.getElementById('languageDropdown').classList.remove('active');
-        }
-
-        // Update theme icon
-        function updateThemeIcon() {
-            const theme = medclinic.state.currentTheme;
-            document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
-        }
-
-        updateThemeIcon();
-
-        // Listen for theme changes
-        const originalToggle = medclinic.toggleTheme;
-        medclinic.toggleTheme = function () {
-            originalToggle();
-            updateThemeIcon();
-        };
     </script>
 </body>
 

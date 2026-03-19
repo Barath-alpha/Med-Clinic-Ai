@@ -5,216 +5,175 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - MedClinic AI</title>
+    <!-- Favicon would go here -->
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/auth.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <style>
-        body {
-            background: var(--bg-primary);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Background Effects */
-        .bg-gradient {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            background:
-                radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.1) 0%, transparent 40%),
-                radial-gradient(circle at 90% 90%, rgba(236, 72, 153, 0.1) 0%, transparent 40%);
-            z-index: -1;
-        }
-
-        .auth-container {
-            width: 100%;
-            max-width: 450px;
-            padding: 2rem;
-            z-index: 10;
-        }
-
-        .auth-box {
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(20px);
-            border-radius: 24px;
-            padding: 3rem 2rem;
-            box-shadow:
-                0 20px 40px rgba(0, 0, 0, 0.1),
-                0 0 0 1px rgba(255, 255, 255, 0.5);
-            transition: all 0.3s ease;
-        }
-
-        [data-theme="dark"] .auth-box {
-            background: rgba(30, 41, 59, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .auth-header {
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .logo-text {
-            font-size: 2rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 0.5rem;
-        }
-
-        .switch-auth {
-            text-align: center;
-            margin-top: 1.5rem;
-            color: var(--text-secondary);
-        }
-
-        .switch-auth a {
-            color: var(--primary-color);
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .form-message {
-            margin-bottom: 1rem;
-            padding: 0.75rem;
-            border-radius: 0.5rem;
-            text-align: center;
-            font-size: 0.9rem;
-            display: none;
-        }
-
-        .error-message {
-            background-color: rgba(239, 68, 68, 0.1);
-            color: #ef4444;
-            border: 1px solid rgba(239, 68, 68, 0.2);
-        }
-
-        .success-message {
-            background-color: rgba(34, 197, 94, 0.1);
-            color: #22c55e;
-            border: 1px solid rgba(34, 197, 94, 0.2);
-        }
-
-        /* Input Animation */
-        .form-input {
-            transition: all 0.2s ease;
-        }
-
-        .form-input:focus {
-            transform: scale(1.02);
-        }
-    </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 
 <body data-theme="light">
-    <div class="bg-gradient"></div>
-
-    <div class="auth-container">
-        <div class="auth-box">
-            <!-- Login Form -->
-            <div id="loginForm">
-                <div class="auth-header">
-                    <div class="logo-text">MedClinic AI</div>
-                    <p>Welcome back! Please login to continue.</p>
-                </div>
-
-                <div id="loginMessage" class="form-message"></div>
-
-                <form onsubmit="handleLogin(event)">
-                    <div class="form-group">
-                        <label class="form-label">Email Address</label>
-                        <input type="email" id="loginEmail" class="form-input" required placeholder="name@example.com">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <input type="password" id="loginPassword" class="form-input" required placeholder="••••••••">
-                    </div>
-
-                    <button type="submit" class="btn btn-primary" style="width: 100%">
-                        Login
-                    </button>
-                </form>
-
-                <div class="switch-auth">
-                    Don't have an account? <a onclick="toggleAuth('signup')">Sign Up</a>
-                </div>
+    <div class="auth-wrapper">
+        <!-- Visual Side (Left) -->
+        <div class="auth-visual">
+            <div class="visual-bg-shapes">
+                <div class="shape shape-1"></div>
+                <div class="shape shape-2"></div>
+                <div class="shape shape-3"></div>
             </div>
 
-            <!-- Signup Form -->
-            <div id="signupForm" class="hidden">
-                <div class="auth-header">
-                    <div class="logo-text">Create Account</div>
-                    <p>Join MedClinic AI for smart health insights.</p>
+            <div class="visual-content">
+                <div class="brand-logo">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                    <span>MedClinic AI</span>
                 </div>
 
-                <div id="signupMessage" class="form-message"></div>
+                <div>
+                    <h1 class="hero-title">Future of<br>Healthcare</h1>
+                    <p class="hero-description">
+                        Experience the power of AI-driven diagnostics and personalized medical care.
+                        Your health journey starts here.
+                    </p>
 
-                <form onsubmit="handleSignup(event)">
-                    <div class="form-group">
-                        <label class="form-label">Full Name</label>
-                        <input type="text" id="signupName" class="form-input" required placeholder="John Doe">
+                    <div class="features-grid">
+                        <div class="feature-item">
+                            <span class="feature-icon"><i class="fa-solid fa-robot"></i></span>
+                            <span class="feature-title">AI Diagnosis</span>
+                            <span class="feature-text">Instant analysis with 99% accuracy</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                            <span class="feature-title">Secure Data</span>
+                            <span class="feature-text">End-to-end encrypted records</span>
+                        </div>
                     </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Email Address</label>
-                        <input type="email" id="signupEmail" class="form-input" required placeholder="name@example.com">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <input type="password" id="signupPassword" class="form-input" required placeholder="••••••••">
-                    </div>
-
-                    <button type="submit" class="btn btn-secondary" style="width: 100%">
-                        Create Account
-                    </button>
-                </form>
-
-                <div class="switch-auth">
-                    Already have an account? <a onclick="toggleAuth('login')">Login</a>
                 </div>
+            </div>
+        </div>
+
+        <!-- Form Side (Right) -->
+        <div class="auth-form-container">
+            <div class="form-card">
+
+                <!-- Login Form -->
+                <div id="loginForm">
+                    <div class="auth-header">
+                        <h2 class="auth-title">Welcome Back</h2>
+                        <p class="auth-subtitle">Sign in to access your dashboard</p>
+                    </div>
+
+                    <div id="loginMessage" class="form-message"
+                        style="display:none; margin-bottom: 20px; padding: 15px; border-radius: 12px; font-size: 0.9rem; text-align: center;">
+                    </div>
+
+                    <form onsubmit="handleLogin(event)">
+                        <div class="input-group">
+                            <input type="email" id="loginEmail" class="input-field" placeholder="Email Address"
+                                required>
+                            <i class="fa-solid fa-envelope input-icon"></i>
+                        </div>
+
+                        <div class="input-group">
+                            <input type="password" id="loginPassword" class="input-field" placeholder="Password"
+                                required>
+                            <i class="fa-solid fa-lock input-icon"></i>
+                        </div>
+
+                        <button type="submit" class="auth-btn">
+                            Sign In
+                        </button>
+                    </form>
+
+                    <div class="auth-switch">
+                        Don't have an account?
+                        <a onclick="toggleAuth('signup')" class="switch-link">Create Account</a>
+                    </div>
+                </div>
+
+                <!-- Signup Form -->
+                <div id="signupForm" style="display: none;">
+                    <div class="auth-header">
+                        <h2 class="auth-title">Create Account</h2>
+                        <p class="auth-subtitle">Join thousands of healthy users</p>
+                    </div>
+
+                    <div id="signupMessage" class="form-message"
+                        style="display:none; margin-bottom: 20px; padding: 15px; border-radius: 12px; font-size: 0.9rem; text-align: center;">
+                    </div>
+
+                    <form onsubmit="handleSignup(event)">
+                        <div class="input-group">
+                            <input type="text" id="signupName" class="input-field" placeholder="Full Name" required>
+                            <i class="fa-solid fa-user input-icon"></i>
+                        </div>
+
+                        <div class="input-group">
+                            <input type="email" id="signupEmail" class="input-field" placeholder="Email Address"
+                                required>
+                            <i class="fa-solid fa-envelope input-icon"></i>
+                        </div>
+
+                        <div class="input-group">
+                            <input type="password" id="signupPassword" class="input-field" placeholder="Password"
+                                required>
+                            <i class="fa-solid fa-lock input-icon"></i>
+                        </div>
+
+                        <button type="submit" class="auth-btn">
+                            Get Started
+                        </button>
+                    </form>
+
+                    <div class="auth-switch">
+                        Already have an account?
+                        <a onclick="toggleAuth('login')" class="switch-link">Sign In</a>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
 
+    <!-- Script uses the same logic but updated for new IDs/classes -->
     <script>
         function toggleAuth(mode) {
             const loginForm = document.getElementById('loginForm');
             const signupForm = document.getElementById('signupForm');
             const messages = document.querySelectorAll('.form-message');
 
-            // Clear messages
-            messages.forEach(msg => msg.style.display = 'none');
+            messages.forEach(msg => {
+                msg.style.display = 'none';
+                msg.className = 'form-message'; // clear error classes
+            });
 
             if (mode === 'signup') {
-                loginForm.classList.add('hidden');
-                signupForm.classList.remove('hidden');
-                signupForm.classList.add('fade-in');
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+                signupForm.style.animation = 'slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
             } else {
-                signupForm.classList.add('hidden');
-                loginForm.classList.remove('hidden');
-                loginForm.classList.add('fade-in');
+                signupForm.style.display = 'none';
+                loginForm.style.display = 'block';
+                loginForm.style.animation = 'slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
             }
         }
 
         function showMessage(elementId, text, type) {
             const el = document.getElementById(elementId);
             el.textContent = text;
-            el.className = `form-message ${type === 'error' ? 'error-message' : 'success-message'}`;
             el.style.display = 'block';
+
+            if (type === 'error') {
+                el.style.background = 'rgba(239, 68, 68, 0.1)';
+                el.style.color = '#ef4444';
+                el.style.border = '1px solid rgba(239, 68, 68, 0.2)';
+            } else {
+                el.style.background = 'rgba(34, 197, 94, 0.1)';
+                el.style.color = '#22c55e';
+                el.style.border = '1px solid rgba(34, 197, 94, 0.2)';
+            }
         }
 
         async function handleLogin(e) {
@@ -226,7 +185,7 @@
 
             try {
                 btn.disabled = true;
-                btn.textContent = 'Logging in...';
+                btn.textContent = 'Verifying...';
 
                 const response = await fetch('/api/auth/login', {
                     method: 'POST',
@@ -241,6 +200,8 @@
                     setTimeout(() => window.location.href = '/', 1000);
                 } else {
                     showMessage('loginMessage', data.error || 'Login failed', 'error');
+                    btn.parentElement.classList.add('shake');
+                    setTimeout(() => btn.parentElement.classList.remove('shake'), 500);
                 }
             } catch (error) {
                 showMessage('loginMessage', 'Network error occurred', 'error');
@@ -260,7 +221,7 @@
 
             try {
                 btn.disabled = true;
-                btn.textContent = 'Creating account...';
+                btn.textContent = 'Creating Account...';
 
                 const response = await fetch('/api/auth/register', {
                     method: 'POST',

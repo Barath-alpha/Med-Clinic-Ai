@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Plans - MedClinic AI</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .pricing-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .pricing-header {
+            margin-bottom: 4rem;
+        }
+
+        .pricing-header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pricing-header p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            align-items: stretch;
+        }
+
+        .pricing-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 3rem 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-2xl);
+            border-color: var(--primary-color);
+        }
+
+        .pricing-card.popular {
+            border: 2px solid var(--primary-color);
+            transform: scale(1.05);
+        }
+
+        .pricing-card.popular:hover {
+            transform: scale(1.05) translateY(-10px);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-gradient);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+
+        .plan-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .plan-price {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-price span {
+            font-size: 1.125rem;
+            color: var(--text-tertiary);
+            font-weight: 500;
+        }
+
+        .plan-desc {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            min-height: 3rem;
+        }
+
+        .plan-features {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 3rem 0;
+            text-align: left;
+            flex-grow: 1;
+        }
+
+        .plan-features li {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .plan-features li i {
+            color: var(--success-color);
+        }
+
+        .plan-btn {
+            width: 100%;
+            padding: 1rem;
+            border-radius: var(--radius-lg);
+            font-weight: 700;
+            font-size: 1.125rem;
+            transition: all 0.2s ease;
+        }
+
+        .current-plan-banner {
+            background: rgba(var(--primary-rgb), 0.1);
+            color: var(--primary-color);
+            padding: 1rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+            font-weight: 600;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar" id="mainNav"></nav>
+
+    <div class="pricing-container">
+        <div id="currentPlanStatus" class="current-plan-banner"></div>
+
+        <div class="pricing-header">
+            <h1>Elevate Your Healthcare</h1>
+            <p>Access premium AI diagnostics, priority consultations, and complete medical history tracking.</p>
+        </div>
+
+        <div class="pricing-grid">
+            <!-- Weekly Plan -->
+            <div class="pricing-card" id="plan-weekly">
+                <div class="plan-name">Weekly</div>
+                <div class="plan-price">₹499<span>/week</span></div>
+                <p class="plan-desc">Perfect for quick wellness checkups and immediate second opinions.</p>
+                <ul class="plan-features">
+                    <li><i class="fa-solid fa-check"></i> Unlimited AI Diagnosis</li>
+                    <li><i class="fa-solid fa-check"></i> 1 Priority Video Call</li>
+                    <li><i class="fa-solid fa-check"></i> Comprehensive Lab ID</li>
+                    <li><i class="fa-solid fa-check"></i> E-Prescription Support</li>
+                </ul>
+                <button class="btn btn-outline plan-btn" onclick="subscribe('weekly')">Choose Weekly</button>
+            </div>
+
+            <!-- Monthly Plan -->
+            <div class="pricing-card popular" id="plan-monthly">
+                <div class="popular-badge">Most Popular</div>
+                <div class="plan-name">Monthly</div>
+                <div class="plan-price">₹1,499<span>/month</span></div>
+                <p class="plan-desc">Our most popular plan for ongoing health monitoring and family care.</p>
+                <ul class="plan-features">
+                    <li><i class="fa-solid fa-check"></i> Everything in Weekly</li>
+                    <li><i class="fa-solid fa-check"></i> 5 Priority Video Calls</li>
+                    <li><i class="fa-solid fa-check"></i> Family Profile Sharing</li>
+                    <li><i class="fa-solid fa-check"></i> Smart Health Analytics</li>
+                    <li><i class="fa-solid fa-check"></i> 24/7 Concierge Support</li>
+                </ul>
+                <button class="btn btn-primary btn-glow plan-btn" onclick="subscribe('monthly')">Choose Monthly</button>
+            </div>
+
+            <!-- Annual Plan -->
+            <div class="pricing-card" id="plan-annual">
+                <div class="plan-name">Annual</div>
+                <div class="plan-price">₹12,999<span>/year</span></div>
+                <p class="plan-desc">The ultimate protection for long-term health management. Save 28%!</p>
+                <ul class="plan-features">
+                    <li><i class="fa-solid fa-check"></i> Everything in Monthly</li>
+                    <li><i class="fa-solid fa-check"></i> Unlimited Doctor Consults</li>
+                    <li><i class="fa-solid fa-check"></i> Personal Health Mentor</li>
+                    <li><i class="fa-solid fa-check"></i> Early Access to New Tools</li>
+                    <li><i class="fa-solid fa-check"></i> Annual Health Audit</li>
+                </ul>
+                <button class="btn btn-outline plan-btn" onclick="subscribe('annual')">Choose Annual</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/translations.js"></script>
+    <script src="/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Load common navbar (if we had a component, but let's just make sure it stays consistent)
+            // For now, let's just check the plan status
+            await checkCurrentPlan();
+        });
+
+        async function checkCurrentPlan() {
+            try {
+                const response = await fetch('/api/subscription/status');
+                const data = await response.json();
+
+                if (data.success) {
+                    const banner = document.getElementById('currentPlanStatus');
+                    banner.innerHTML = `<i class="fa-solid fa-crown"></i> Your Current Plan: <strong>${data.status}</strong>`;
+                    banner.style.display = 'block';
+
+                    // Highlight current plan card if applicable
+                    if (['weekly', 'monthly', 'annual'].includes(data.plan)) {
+                        const card = document.getElementById(`plan-${data.plan}`);
+                        if (card) {
+                            const btn = card.querySelector('.plan-btn');
+                            btn.textContent = 'Active Plan';
+                            btn.disabled = true;
+                            btn.classList.replace('btn-outline', 'btn-primary');
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Error fetching status:", err);
+            }
+        }
+
+        async function subscribe(plan) {
+            try {
+                const response = await fetch('/api/subscription/upgrade', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plan })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    medclinic.showNotification(`Successfully upgraded to ${plan}!`, 'success');
+                    setTimeout(() => window.location.reload(), 1500);
+                } else {
+                    medclinic.showNotification(data.error, 'error');
+                }
+            } catch (err) {
+                medclinic.showNotification("Failed to process subscription", 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

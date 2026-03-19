@@ -14,6 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeTheme();
     initializeLanguage();
     updateUILanguage();
+    initializeProfile();
+    checkSubscription();
 });
 
 // Theme Management
@@ -297,6 +299,124 @@ function formatDate(date) {
     return new Date(date).toLocaleDateString(state.currentLanguage);
 }
 
+// Subscription Management
+async function checkSubscription() {
+    try {
+        const response = await fetch('/api/subscription/status');
+        const data = await response.json();
+
+        if (data.success) {
+            state.subscription = data;
+
+            // Add status indicator to navbar if it doesn't exist
+            let banner = document.getElementById('subscription-banner');
+            if (!banner) {
+                banner = document.createElement('div');
+                banner.id = 'subscription-banner';
+                banner.style.cssText = `
+                    position: fixed;
+                    bottom: 0;
+                    left: 0;
+                    right: 0;
+                    background: var(--primary-gradient);
+                    color: white;
+                    text-align: center;
+                    padding: 8px;
+                    font-size: 0.9rem;
+                    font-weight: 600;
+                    z-index: 9999;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    gap: 15px;
+                `;
+                document.body.appendChild(banner);
+            }
+
+            if (data.plan === 'trial' && data.is_active) {
+                const trialEnd = new Date(data.trial_end_date);
+                const now = new Date();
+                const diffTime = Math.abs(trialEnd - now);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                banner.innerHTML = `
+                    <span>🎁 Your 15-day Free Trial is active! <strong>${diffDays} days left</strong></span>
+                    <a href="/pricing.html" style="color: white; border: 1px solid white; padding: 2px 10px; border-radius: 4px; text-decoration: none; font-size: 0.8rem;">Upgrade Now</a>
+                `;
+            } else if (!data.is_active) {
+                banner.style.background = 'var(--danger-color)';
+                banner.innerHTML = `
+                    <span>⚠️ Your access has expired. Please upgrade to continue using MedClinic AI.</span>
+                    <a href="/pricing.html" style="color: white; border: 1px solid white; padding: 2px 10px; border-radius: 4px; text-decoration: none; font-size: 0.8rem;">View Plans</a>
+                `;
+
+                // Restrict critical actions if on specific pages
+                if (window.location.pathname !== '/' && window.location.pathname !== '/index.html' && window.location.pathname !== '/pricing.html') {
+                    showNotification("Subscription required for this feature", "warning");
+                }
+            } else {
+                // Active paid subscription
+                banner.innerHTML = `<span>💎 Premium ${data.plan.toUpperCase()} Active</span>`;
+                setTimeout(() => banner.remove(), 5000); // Hide after a bit
+            }
+        }
+    } catch (err) {
+        console.error("Error checking subscription:", err);
+    }
+}
+
+// Profile Management
+async function initializeProfile() {
+    const saved = localStorage.getItem('userAvatar');
+    const avatarEl = document.getElementById('userAvatar');
+
+    if (avatarEl && saved) {
+        avatarEl.src = saved;
+    }
+
+    // Load User Data
+    try {
+        const response = await fetch('/api/profile');
+        const data = await response.json();
+
+        if (data.success && data.profile) {
+            const profile = data.profile;
+            const name = profile.name || 'User';
+
+            // Update Dropdown if it exists
+            const nameEl = document.getElementById('dropdownName');
+            const emailEl = document.getElementById('dropdownEmail');
+
+            if (nameEl) nameEl.textContent = name;
+            if (emailEl) emailEl.textContent = profile.email || '';
+
+            // If no saved avatar, generate one from name
+            if (!saved && avatarEl) {
+                const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random`;
+                avatarEl.src = avatarUrl;
+            }
+        }
+    } catch (error) {
+        console.error('Error loading user data:', error);
+    }
+}
+
+function toggleProfileDropdown() {
+    const d = document.getElementById('profileDropdown');
+    if (d) {
+        d.style.display = d.style.display === 'block' ? 'none' : 'block';
+    }
+}
+
+function changeAvatar(src) {
+    const avatarEl = document.getElementById('userAvatar');
+    if (avatarEl) {
+        avatarEl.src = src;
+        toggleProfileDropdown();
+        localStorage.setItem('userAvatar', src);
+    }
+}
+
 // Export functions for use in other files
 if (typeof window !== 'undefined') {
     window.medclinic = {
@@ -319,6 +439,9 @@ if (typeof window !== 'undefined') {
         getCurrentLocation,
         formatCurrency,
         formatDate,
+        initializeProfile,
+        toggleProfileDropdown,
+        changeAvatar,
         state
     };
 }

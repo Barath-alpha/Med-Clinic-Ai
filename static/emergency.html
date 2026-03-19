@@ -10,6 +10,7 @@
     <!-- Leaflet CSS - Latest Version -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@latest/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 
 <body>
@@ -21,11 +22,14 @@
                 <li><a href="/" class="navbar-link" data-i18n="nav_home">Home</a></li>
                 <li><a href="/dashboard.html" class="navbar-link" data-i18n="nav_dashboard">Dashboard</a></li>
                 <li><a href="/diagnosis.html" class="navbar-link" data-i18n="nav_diagnosis">Diagnosis</a></li>
+                <li><a href="/medicine.html" class="navbar-link" data-i18n="nav_medicine">Medicine ID</a></li>
+                <li><a href="/consultation.html" class="navbar-link" data-i18n="nav_consultation">Consultation</a></li>
                 <li><a href="/emergency.html" class="navbar-link" data-i18n="nav_emergency">Emergency</a></li>
                 <li><a href="/insurance.html" class="navbar-link" data-i18n="nav_insurance">Insurance</a></li>
                 <li>
                     <div class="language-selector">
-                        <button class="language-btn" id="languageBtn"><span id="currentLang">🌐 EN</span></button>
+                        <button class="language-btn" id="languageBtn"><span id="currentLang"><i
+                                    class="fa-solid fa-globe"></i> EN</span></button>
                         <div class="language-dropdown" id="languageDropdown">
                             <div class="language-option" onclick="selectLanguage('en')">🇬🇧 English</div>
                             <div class="language-option" onclick="selectLanguage('hi')">🇮🇳 हिंदी</div>
@@ -41,24 +45,72 @@
                     </button>
                 </li>
             </ul>
+            <!-- Profile Avatar -->
+            <div style="position: relative; margin-left: 20px;">
+                <img id="userAvatar" src="https://ui-avatars.com/api/?name=User&background=random"
+                    style="width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid var(--primary-color);"
+                    onclick="medclinic.toggleProfileDropdown()" alt="Profile">
+
+                <!-- Avatar Selection Dropdown -->
+                <div id="profileDropdown"
+                    style="display:none; position:absolute; top:50px; right:0; background:var(--bg-primary); padding:15px; border-radius:12px; box-shadow:var(--shadow-lg); width: 260px; z-index: 1000; border: 1px solid var(--border-color);">
+                    <!-- User Info Section -->
+                    <div
+                        style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px; text-align: center;">
+                        <h4 id="dropdownName" style="margin: 0; color: var(--text-primary); font-size: 1.1rem;">User
+                        </h4>
+                        <p id="dropdownEmail"
+                            style="margin: 5px 0 10px; font-size: 0.85rem; color: var(--text-secondary); word-break: break-all;">
+                            user@example.com</p>
+                        <a href="/profile.html" class="btn btn-sm btn-outline"
+                            style="width: 100%; display: block; text-align: center;">
+                            <i class="fa-solid fa-user-pen"></i> Edit Profile
+                        </a>
+                    </div>
+                    <div
+                        style="font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">
+                        Choose Avatar</div>
+                    <div class="grid grid-3" style="column-gap: 10px; row-gap: 10px;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Bob"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mittens"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Caleb"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://ui-avatars.com/api/?name=Me&background=random"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                    </div>
+                </div>
+            </div>
         </div>
     </nav>
 
     <!-- Main Content -->
     <section class="section">
         <div class="container">
-            <h1 data-i18n="emergency_title">🚑 Emergency Services</h1>
+            <h1 data-i18n="emergency_title"><i class="fa-solid fa-truck-medical"></i> Emergency Services</h1>
 
             <!-- Quick Actions -->
             <div class="grid grid-2 mt-3">
                 <div class="card" style="background: var(--gradient-secondary); color: white;">
-                    <h2>📞 Emergency Hotline</h2>
+                    <h2><i class="fa-solid fa-phone"></i> Emergency Hotline</h2>
                     <p style="font-size: 2rem; font-weight: 700;">108</p>
                     <a href="tel:108" class="btn" style="background: white; color: var(--danger-color);">Call Now</a>
                 </div>
                 <div class="card">
                     <h2 data-i18n="book_ambulance">Book Ambulance</h2>
-                    <button class="btn btn-danger btn-lg" onclick="showAmbulanceForm()">🚑 Book Now</button>
+                    <button class="btn btn-danger btn-lg" onclick="showAmbulanceForm()"><i
+                            class="fa-solid fa-truck-medical"></i> Book Now</button>
                 </div>
             </div>
 
@@ -66,7 +118,7 @@
             <div class="card mt-3">
                 <h2 data-i18n="nearby_hospitals">Nearby Hospitals</h2>
                 <button class="btn btn-primary mt-2" onclick="findNearbyHospitals()">
-                    📍 Find Hospitals Near Me
+                    <i class="fa-solid fa-location-dot"></i> Find Hospitals Near Me
                 </button>
 
                 <!-- Manual Location Input (fallback) -->
@@ -91,7 +143,7 @@
                             <div class="map-container" id="mapContainer">
                                 <div
                                     style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary);">
-                                    <p>🗺️ Map will appear here</p>
+                                    <p><i class="fa-solid fa-map"></i> Map will appear here</p>
                                 </div>
                             </div>
                         </div>
@@ -124,7 +176,7 @@
                     <label class="form-label">Pickup Location *</label>
                     <input type="text" class="form-input" id="pickupLocation" required>
                     <button type="button" class="btn btn-sm btn-outline mt-1" onclick="useCurrentLocation()">
-                        📍 Use Current Location
+                        <i class="fa-solid fa-location-dot"></i> Use Current Location
                     </button>
                 </div>
                 <div class="form-group">
@@ -143,7 +195,8 @@
                     <textarea class="form-textarea" id="additionalInfo" rows="3"></textarea>
                 </div>
                 <div class="flex gap-2">
-                    <button type="submit" class="btn btn-danger">🚑 Book Ambulance</button>
+                    <button type="submit" class="btn btn-danger"><i class="fa-solid fa-truck-medical"></i> Book
+                        Ambulance</button>
                     <button type="button" class="btn btn-outline" onclick="closeAmbulanceForm()">Cancel</button>
                 </div>
             </form>
@@ -180,8 +233,8 @@
 
         function selectLanguage(lang) {
             medclinic.changeLanguage(lang);
-            const langNames = { 'en': '🌐 EN', 'hi': '🌐 HI', 'ta': '🌐 TA', 'te': '🌐 TE', 'es': '🌐 ES' };
-            document.getElementById('currentLang').textContent = langNames[lang];
+            const langNames = { 'en': '<i class="fa-solid fa-globe"></i> EN', 'hi': '<i class="fa-solid fa-globe"></i> HI', 'ta': '<i class="fa-solid fa-globe"></i> TA', 'te': '<i class="fa-solid fa-globe"></i> TE', 'es': '<i class="fa-solid fa-globe"></i> ES' };
+            document.getElementById('currentLang').innerHTML = langNames[lang];
             document.getElementById('languageDropdown').classList.remove('active');
         }
 
@@ -341,7 +394,7 @@
                             iconAnchor: [25, 25]
                         })
                     }).addTo(map);
-                    userMarker.bindPopup('<b style="color: #3B82F6; font-size: 1.1rem;">📍 Your Current Location</b>').openPopup();
+                    userMarker.bindPopup('<b style="color: #3B82F6; font-size: 1.1rem;"><i class="fa-solid fa-location-dot"></i> Your Current Location</b>').openPopup();
                     markers.push(userMarker);
 
                     // Add pulsing animation CSS
@@ -372,7 +425,7 @@
                             const marker = L.marker([hospital.latitude, hospital.longitude], {
                                 icon: L.divIcon({
                                     className: 'custom-marker',
-                                    html: '<div style="background: #EF4444; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">🏥</div>',
+                                    html: '<div style="background: #EF4444; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;"><i class="fa-solid fa-hospital" style="color:white;"></i></div>',
                                     iconSize: [30, 30]
                                 })
                             }).addTo(map);
@@ -387,12 +440,12 @@
                                     <b style="font-size: 1.1rem; color: #1a1a1a;">${hospital.name}</b><br>
                                     <small style="color: #666;">${hospital.address}</small><br>
                                     <div style="margin: 8px 0;">
-                                        <span style="color: #4F46E5; font-weight: 600;">📍 ${distanceKm} km away</span>
+                                        <span style="color: #4F46E5; font-weight: 600;"><i class="fa-solid fa-location-dot"></i> ${distanceKm} km away</span>
                                     </div>
-                                    ${hospital.phone ? `<div style="margin: 4px 0;"><span style="color: #666;">📞 ${hospital.phone}</span></div>` : ''}
+                                    ${hospital.phone ? `<div style="margin: 4px 0;"><span style="color: #666;"><i class="fa-solid fa-phone"></i> ${hospital.phone}</span></div>` : ''}
                                     <a href="${directionsUrl}" target="_blank" 
                                        style="display: inline-block; margin-top: 10px; padding: 10px 18px; background: #4F46E5; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
-                                        🧭 Get Directions
+                                        <i class="fa-solid fa-compass"></i> Get Directions
                                     </a>
                                 </div>
                             `);
@@ -414,10 +467,10 @@
                         <div class="hospital-name">${hospital.name}</div>
                         <p style="color: var(--text-secondary); margin: 0.5rem 0;">${hospital.address}</p>
                         <div class="flex justify-between items-center">
-                            <span class="hospital-distance">📍 ${distanceKm} km away</span>
-                            ${hospital.phone ? `<a href="tel:${hospital.phone}" class="btn btn-sm btn-primary">📞 Call</a>` : ''}
+                            <span class="hospital-distance"><i class="fa-solid fa-location-dot"></i> ${distanceKm} km away</span>
+                            ${hospital.phone ? `<a href="tel:${hospital.phone}" class="btn btn-sm btn-primary"><i class="fa-solid fa-phone"></i> Call</a>` : ''}
                         </div>
-                        ${hospital.rating ? `<div class="mt-1"><span style="color: var(--warning-color);">⭐ ${hospital.rating}</span></div>` : ''}
+                        ${hospital.rating ? `<div class="mt-1"><span style="color: var(--warning-color);"><i class="fa-solid fa-star"></i> ${hospital.rating}</span></div>` : ''}
                     `;
                     list.appendChild(item);
                 });

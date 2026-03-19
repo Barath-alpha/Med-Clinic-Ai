@@ -7,6 +7,7 @@
     <title>Profile - MedClinic AI</title>
     <link rel="stylesheet" href="/css/styles.css">
     <link rel="stylesheet" href="/css/components.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 
 <body>
@@ -18,12 +19,58 @@
                 <li><a href="/" class="navbar-link">Home</a></li>
                 <li><a href="/diagnosis.html" class="navbar-link">Diagnosis</a></li>
                 <li><a href="/lab_report.html" class="navbar-link">Lab Reports</a></li>
+                <li><a href="/medicine.html" class="navbar-link" data-i18n="nav_medicine">Medicine ID</a></li>
+                <li><a href="/consultation.html" class="navbar-link">Consultation</a></li>
                 <li><a href="/emergency.html" class="navbar-link">Emergency</a></li>
                 <li><a href="/insurance.html" class="navbar-link">Insurance</a></li>
-                <li><a href="/profile.html" class="navbar-link active">Profile</a></li>
+                <li><a href="/profile.html" class="navbar-link active"><i class="fa-solid fa-user"></i> Profile</a></li>
             </ul>
-            <div class="navbar-actions">
-                <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+            <!-- Profile Avatar -->
+            <div style="position: relative; margin-left: 20px;">
+                <img id="userAvatar" src="https://ui-avatars.com/api/?name=User&background=random"
+                    style="width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid var(--primary-color);"
+                    onclick="medclinic.toggleProfileDropdown()" alt="Profile">
+
+                <!-- Avatar Selection Dropdown -->
+                <div id="profileDropdown"
+                    style="display:none; position:absolute; top:50px; right:0; background:var(--bg-primary); padding:15px; border-radius:12px; box-shadow:var(--shadow-lg); width: 260px; z-index: 1000; border: 1px solid var(--border-color);">
+                    <!-- User Info Section -->
+                    <div
+                        style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px; text-align: center;">
+                        <h4 id="dropdownName" style="margin: 0; color: var(--text-primary); font-size: 1.1rem;">User
+                        </h4>
+                        <p id="dropdownEmail"
+                            style="margin: 5px 0 10px; font-size: 0.85rem; color: var(--text-secondary); word-break: break-all;">
+                            user@example.com</p>
+                        <a href="/profile.html" class="btn btn-sm btn-outline"
+                            style="width: 100%; display: block; text-align: center;">
+                            <i class="fa-solid fa-user-pen"></i> Edit Profile
+                        </a>
+                    </div>
+                    <div
+                        style="font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">
+                        Choose Avatar</div>
+                    <div class="grid grid-3" style="column-gap: 10px; row-gap: 10px;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Bob"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mittens"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Caleb"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://ui-avatars.com/api/?name=Me&background=random"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                    </div>
+                </div>
             </div>
         </div>
     </nav>
@@ -31,7 +78,7 @@
     <!-- Main Content -->
     <section class="section">
         <div class="container">
-            <h1>👤 My Profile</h1>
+            <h1><i class="fa-solid fa-user"></i> My Profile</h1>
             <p class="text-secondary">Manage your personal and health information</p>
 
             <!-- Profile Form Card -->
@@ -115,10 +162,10 @@
 
                     <div class="flex gap-2 mt-3">
                         <button type="submit" class="btn btn-primary">
-                            💾 Save Profile
+                            <i class="fa-solid fa-floppy-disk"></i> Save Profile
                         </button>
                         <button type="button" class="btn btn-outline" onclick="loadProfile()">
-                            🔄 Reset
+                            <i class="fa-solid fa-rotate-right"></i> Reset
                         </button>
                     </div>
                 </form>

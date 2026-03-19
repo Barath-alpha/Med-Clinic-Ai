@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Doctor Consultation - MedClinic AI</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/chat.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .consultation-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            height: calc(100vh - 80px);
+            /* Adjust based on navbar height */
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .video-section {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .video-placeholder {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.1), rgba(var(--secondary-rgb), 0.1));
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .video-frame {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+        }
+
+        .chat-section {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .chat-header-panel {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .doctor-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .pulsing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success-color);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                opacity: 0.8;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 1;
+                box-shadow: 0 0 8px var(--success-color);
+            }
+
+            100% {
+                transform: scale(0.95);
+                opacity: 0.8;
+            }
+        }
+
+        .consultation-controls {
+            padding: 1rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            background: var(--bg-secondary);
+        }
+
+        .control-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+        }
+
+        .btn-start {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-start:hover {
+            background: var(--primary-dark);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(var(--success-rgb), 0.1);
+            color: var(--success-color);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 900px) {
+            .consultation-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .video-section {
+                height: 400px;
+            }
+
+            .chat-section {
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <div class="navbar-brand">🏥 MedClinic AI</div>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link" data-i18n="nav_home">Home</a></li>
+                <li><a href="/dashboard.html" class="navbar-link" data-i18n="nav_dashboard">Dashboard</a></li>
+                <li><a href="/diagnosis.html" class="navbar-link" data-i18n="nav_diagnosis">Diagnosis</a></li>
+                <li><a href="/lab_report.html" class="navbar-link">Lab Reports</a></li>
+                <li><a href="/medicine.html" class="navbar-link" data-i18n="nav_medicine">Medicine ID</a></li>
+                <li><a href="/consultation.html" class="navbar-link active"
+                        data-i18n="nav_consultation">Consultation</a></li>
+                <li><a href="/emergency.html" class="navbar-link" data-i18n="nav_emergency">Emergency</a></li>
+                <li><a href="/insurance.html" class="navbar-link" data-i18n="nav_insurance">Insurance</a></li>
+                <li class="hidden-mobile"><a href="/profile.html" class="navbar-link">👤 Profile</a></li>
+                <li>
+                    <div class="language-selector">
+                        <button class="language-btn" id="languageBtn">
+                            <span id="currentLang"><i class="fa-solid fa-globe"></i> EN</span>
+                        </button>
+                        <div class="language-dropdown" id="languageDropdown">
+                            <div class="language-option" onclick="selectLanguage('en')">🇬🇧 English</div>
+                            <div class="language-option" onclick="selectLanguage('hi')">🇮🇳 हिंदी</div>
+                            <div class="language-option" onclick="selectLanguage('ta')">🇮🇳 தமிழ்</div>
+                            <div class="language-option" onclick="selectLanguage('te')">🇮🇳 తెలుగు</div>
+                            <div class="language-option" onclick="selectLanguage('es')">🇪🇸 Español</div>
+                        </div>
+                    </div>
+                </li>
+                <li>
+                    <button class="theme-toggle" onclick="medclinic.toggleTheme()" title="Toggle Theme">
+                        <span id="themeIcon"><i class="fa-solid fa-moon"></i></span>
+                    </button>
+                </li>
+            </ul>
+            <!-- Profile Avatar -->
+            <div style="position: relative; margin-left: 20px;">
+                <img id="userAvatar" src="https://ui-avatars.com/api/?name=User&background=random"
+                    style="width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid var(--primary-color);"
+                    onclick="medclinic.toggleProfileDropdown()" alt="Profile">
+
+                <!-- Avatar Selection Dropdown -->
+                <div id="profileDropdown"
+                    style="display:none; position:absolute; top:50px; right:0; background:var(--bg-primary); padding:15px; border-radius:12px; box-shadow:var(--shadow-lg); width: 260px; z-index: 1000; border: 1px solid var(--border-color);">
+                    <!-- User Info Section -->
+                    <div
+                        style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px; text-align: center;">
+                        <h4 id="dropdownName" style="margin: 0; color: var(--text-primary); font-size: 1.1rem;">User
+                        </h4>
+                        <p id="dropdownEmail"
+                            style="margin: 5px 0 10px; font-size: 0.85rem; color: var(--text-secondary); word-break: break-all;">
+                            user@example.com</p>
+                        <a href="/profile.html" class="btn btn-sm btn-outline"
+                            style="width: 100%; display: block; text-align: center;">
+                            <i class="fa-solid fa-user-pen"></i> Edit Profile
+                        </a>
+                    </div>
+                    <div
+                        style="font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">
+                        Choose Avatar</div>
+                    <div class="grid grid-3" style="column-gap: 10px; row-gap: 10px;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Bob"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mittens"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Caleb"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://ui-avatars.com/api/?name=Me&background=random"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="consultation-container">
+        <!-- Video Section -->
+        <div class="video-section">
+            <div class="video-placeholder" id="videoPlaceholder">
+                <div style="font-size: 4rem; margin-bottom: 1rem;"><i class="fa-solid fa-user-doctor"></i></div>
+                <h2 style="margin-bottom: 1rem;">Live Doctor Consultation</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 2rem; max-width: 500px;">
+                    Connect face-to-face with our certified medical specialists. secure, private, and instant.
+                </p>
+                <div class="status-badge" style="margin-bottom: 2rem;">
+                    <div class="pulsing-dot"></div>
+                    Doctors Available Now
+                </div>
+                <button class="control-btn btn-start" onclick="startConsultation()">
+                    <i class="fa-solid fa-video"></i> Start Video Consultation
+                </button>
+            </div>
+            <div id="jitsi-container" class="video-frame"></div>
+        </div>
+
+        <!-- Chat Section -->
+        <div class="chat-section">
+            <div class="chat-header-panel">
+                <div class="doctor-avatar"><i class="fa-solid fa-user-doctor"></i></div>
+                <div>
+                    <h3 style="margin: 0; font-size: 1rem;">Dr. Sarah Mitchell</h3>
+                    <div
+                        style="font-size: 0.8rem; color: var(--success-color); display: flex; align-items: center; gap: 0.3rem;">
+                        <span class="pulsing-dot" style="width: 6px; height: 6px;"></span> Online
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reusing chat window styles but inline -->
+            <div class="chat-messages" id="consultationChatMessages" style="flex: 1; padding: 1rem; overflow-y: auto;">
+                <div class="message bot">
+                    Hello! I'm Dr. Mitchell. How can I help you today?
+                    <div class="message-time">Just now</div>
+                </div>
+            </div>
+
+            <div class="chat-input-area" style="padding: 1rem; background: var(--bg-secondary);">
+                <input type="text" class="chat-input" id="consultationChatInput"
+                    placeholder="Type your message to the doctor...">
+                <button class="send-btn" id="consultationSendBtn" onclick="sendConsultationMessage()">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/translations.js"></script>
+    <script src="/js/main.js"></script>
+    <script src='https://meet.jit.si/external_api.js'></script>
+
+    <script>
+        // Language selector toggle (copied from other pages for consistency)
+        document.getElementById('languageBtn').addEventListener('click', () => {
+            document.getElementById('languageDropdown').classList.toggle('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.language-selector')) {
+                document.getElementById('languageDropdown').classList.remove('active');
+            }
+        });
+
+        function selectLanguage(lang) {
+            medclinic.changeLanguage(lang);
+            // Update lang button text logic...
+            const langNames = {
+                'en': '<i class="fa-solid fa-globe"></i> EN',
+                'hi': '<i class="fa-solid fa-globe"></i> HI',
+                'ta': '<i class="fa-solid fa-globe"></i> TA',
+                'te': '<i class="fa-solid fa-globe"></i> TE',
+                'es': '<i class="fa-solid fa-globe"></i> ES'
+            };
+            document.getElementById('currentLang').innerHTML = langNames[lang];
+            document.getElementById('languageDropdown').classList.remove('active');
+        }
+
+        // Theme init
+        function updateThemeIcon() {
+            const theme = medclinic.state.currentTheme;
+            document.getElementById('themeIcon').innerHTML = theme === 'dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+        }
+        updateThemeIcon();
+        const originalToggle = medclinic.toggleTheme;
+        medclinic.toggleTheme = function () {
+            originalToggle();
+            updateThemeIcon();
+        };
+
+        // Jitsi Integration
+        let api = null;
+
+        function startConsultation() {
+            const domain = 'meet.jit.si';
+            const roomName = 'MedClinic-Consultation-' + generateUUID();
+            const options = {
+                roomName: roomName,
+                width: '100%',
+                height: '100%',
+                parentNode: document.querySelector('#jitsi-container'),
+                userInfo: {
+                    displayName: 'Patient'
+                },
+                configOverwrite: {
+                    startWithAudioMuted: false,
+                    startWithVideoMuted: false
+                },
+                interfaceConfigOverwrite: {
+                    TOOLBAR_BUTTONS: [
+                        'microphone', 'camera', 'closedcaptions', 'desktop', 'fullscreen',
+                        'fodeviceselection', 'hangup', 'profile', 'chat', 'recording',
+                        'livestreaming', 'etherpad', 'sharedvideo', 'settings', 'raisehand',
+                        'videoquality', 'filmstrip', 'invite', 'feedback', 'stats', 'shortcuts',
+                        'tileview', 'videobackgroundblur', 'download', 'help', 'mute-everyone',
+                        'security'
+                    ]
+                }
+            };
+
+            document.getElementById('videoPlaceholder').style.display = 'none';
+            document.getElementById('jitsi-container').style.display = 'block';
+
+            api = new JitsiMeetExternalAPI(domain, options);
+
+            // Generate link for "Doctor" (demo purposes)
+            console.log('Consultation Link:', `https://meet.jit.si/${roomName}`);
+
+            // Add system message to chat
+            addConsultationMessage("Video consultation started. The doctor will join shortly.", 'bot');
+        }
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        // Chat Logic
+        const chatInput = document.getElementById('consultationChatInput');
+        const chatMessages = document.getElementById('consultationChatMessages');
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendConsultationMessage();
+        });
+
+        function sendConsultationMessage() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            addConsultationMessage(text, 'user');
+            chatInput.value = '';
+
+            // Simulate Doctor Typing and Reply
+            setTimeout(() => {
+                const replies = [
+                    "I see. Could you describe the symptoms in more detail?",
+                    "How long have you been experiencing this?",
+                    "Have you taken any medication for this recently?",
+                    "I recommend we monitor this for the next 24 hours.",
+                    "Let me check your patient history."
+                ];
+                const randomReply = replies[Math.floor(Math.random() * replies.length)];
+                addConsultationMessage(randomReply, 'bot');
+            }, 1500);
+        }
+
+        function addConsultationMessage(text, type) {
+            const div = document.createElement('div');
+            div.classList.add('message', type);
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            div.innerHTML = `
+                ${text}
+                <div class="message-time">${time}</div>
+            `;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    </script>
+</body>
+
+</html>

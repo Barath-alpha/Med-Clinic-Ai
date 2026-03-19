@@ -2,7 +2,7 @@ from flask_login import UserMixin
 from database import get_database
 from bson import ObjectId
 from flask_bcrypt import generate_password_hash, check_password_hash
-from datetime import datetime
+from datetime import datetime, timedelta
 
 class User(UserMixin):
     def __init__(self, user_data):
@@ -18,6 +18,42 @@ class User(UserMixin):
         self.chronic_conditions = user_data.get('chronic_conditions', [])
         self.current_medications = user_data.get('current_medications', [])
         self.emergency_contact = user_data.get('emergency_contact', {'name': '', 'phone': ''})
+        
+        # Subscription fields
+        self.subscription_plan = user_data.get('subscription_plan', 'trial')
+        self.trial_start_date = user_data.get('trial_start_date')
+        self.trial_end_date = user_data.get('trial_end_date')
+        self.subscription_end_date = user_data.get('subscription_end_date')
+
+    @property
+    def is_subscription_active(self):
+        """Check if user has an active subscription or trial"""
+        now = datetime.utcnow()
+        
+        # Check paid subscription first
+        if self.subscription_plan in ['weekly', 'monthly', 'annual'] and self.subscription_end_date:
+            if self.subscription_end_date > now:
+                return True
+                
+        # Fallback to trial
+        if self.subscription_plan == 'trial' and self.trial_end_date:
+            if self.trial_end_date > now:
+                return True
+                
+        return False
+
+    @property
+    def subscription_status(self):
+        """Get human readable subscription status"""
+        if not self.is_subscription_active:
+            return "Expired"
+        
+        if self.subscription_plan == 'trial':
+            now = datetime.utcnow()
+            days_left = (self.trial_end_date - now).days
+            return f"Trial ({max(0, days_left)} days left)"
+            
+        return self.subscription_plan.capitalize()
         
     @staticmethod
     def create(name, email, password):
@@ -35,7 +71,11 @@ class User(UserMixin):
             'allergies': [],
             'chronic_conditions': [],
             'current_medications': [],
-            'emergency_contact': {'name': '', 'phone': ''}
+            'emergency_contact': {'name': '', 'phone': ''},
+            'subscription_plan': 'trial',
+            'trial_start_date': datetime.utcnow(),
+            'trial_end_date': datetime.utcnow().replace(hour=23, minute=59, second=59) + timedelta(days=15),
+            'subscription_end_date': None
         }
         
         db = get_database()

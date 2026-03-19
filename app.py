@@ -13,6 +13,9 @@ from routes.insurance_routes import insurance_bp
 from routes.auth_routes import auth_bp
 from routes.lab_report_routes import lab_report_bp
 from routes.profile_routes import profile_bp
+from routes.chat_routes import chat_bp
+from routes.medicine_routes import medicine_bp
+from routes.subscription_routes import subscription_bp
 from models.user import User
 from flask_login import LoginManager, current_user
 from flask_bcrypt import Bcrypt
@@ -42,6 +45,7 @@ def load_user(user_id):
     return User.find_by_id(user_id)
 
 # Initialize database connection
+
 try:
     db_manager.connect()
     logger.info("Database connected successfully")
@@ -56,6 +60,9 @@ app.register_blueprint(insurance_bp, url_prefix='/api/insurance')
 app.register_blueprint(auth_bp, url_prefix='/api/auth')
 app.register_blueprint(lab_report_bp, url_prefix='/api/lab-report')
 app.register_blueprint(profile_bp, url_prefix='/api')
+app.register_blueprint(chat_bp, url_prefix='/api/chat')
+app.register_blueprint(medicine_bp, url_prefix='/api/medicine')
+app.register_blueprint(subscription_bp, url_prefix='/api/subscription')
 
 # Serve static files
 @app.route('/')
@@ -95,8 +102,13 @@ if __name__ == '__main__':
     os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
     
     logger.info(f"Starting server on {Config.HOST}:{Config.PORT}")
-    app.run(
-        host=Config.HOST,
-        port=Config.PORT,
-        debug=Config.DEBUG
-    )
+    try:
+        app.run(
+            host=Config.HOST,
+            port=Config.PORT,
+            debug=Config.DEBUG,
+            use_reloader=False
+        )
+    except SystemExit:
+        pass
+    

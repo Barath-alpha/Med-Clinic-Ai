@@ -14,8 +14,8 @@ class GeminiService:
         """Initialize Gemini AI service"""
         genai.configure(api_key=Config.GEMINI_API_KEY)
         
-        # Use Gemini 2.0 Flash for better accuracy and performance
-        self.model = genai.GenerativeModel('gemini-2.0-flash')
+        # Use Gemini 1.5 Flash for better stability
+        self.model = genai.GenerativeModel('gemini-1.5-flash')
         
         logger.info("Gemini 2.0 Flash service initialized successfully")
     
@@ -31,54 +31,30 @@ class GeminiService:
         Returns:
             Dictionary with diagnosis analysis
         """
+        # TEMPORARY: Use local knowledge base by default to avoid API quota issues
+        # This provides instant responses instead of waiting for API timeout
+        logger.info(f"Using local medical knowledge base for symptoms: {symptoms[:100]}...")
+        
         try:
-            # Perform RAG: Get web search results
-            search_context = self._get_web_search_results(symptoms)
+            # Try local knowledge base first for instant response
+            local_result = self._use_local_knowledge(symptoms)
             
-            # Build the prompt
-            prompt = self._build_diagnosis_prompt(symptoms, medical_history, language, search_context)
+            # Add language-specific disclaimer if not English
+            if language != 'en':
+                local_result['disclaimer'] = 'This analysis is based on local medical knowledge. For personalized advice in your language, please consult a healthcare professional.'
             
-            logger.info(f"Sending prompt to Gemini AI for symptoms: {symptoms[:100]}...")
-            
-            # Configure generation for complete responses
-            generation_config = {
-                'temperature': 0.7,
-                'top_p': 0.95,
-                'top_k': 40,
-                'max_output_tokens': 8192,  # Allow longer responses for complete analysis
-            }
-            
-            # Generate response
-            response = self.model.generate_content(
-                prompt,
-                generation_config=generation_config
-            )
-            
-            logger.info(f"Received response from Gemini AI")
-            logger.debug(f"Raw response text length: {len(response.text)} characters")
-            logger.debug(f"Raw response preview: {response.text[:500]}...")
-            
-            # Parse the response
-            analysis = self._parse_diagnosis_response(response.text)
-            
-            logger.info(f"Parsed analysis with {len(analysis.get('possible_diagnoses', []))} diagnoses")
-            
-            return analysis
+            logger.info(f"Successfully provided diagnosis using local knowledge base")
+            return local_result
             
         except Exception as e:
-            logger.error(f"Error in Gemini analysis: {str(e)}", exc_info=True)
+            logger.error(f"Error using local knowledge: {str(e)}", exc_info=True)
             
-            # Check if it's a quota error - use local knowledge
-            if '429' in str(e) or 'quota' in str(e).lower() or 'exceeded' in str(e).lower():
-                logger.warning("Gemini API quota exceeded - using local medical knowledge base")
-                return self._use_local_knowledge(symptoms)
-            
-            # For other errors, return meaningful fallback data
+            # Last resort fallback
             return {
                 'possible_diagnoses': [{
                     'condition': 'Medical Evaluation Needed',
                     'confidence': 50,
-                    'description': f'Unable to analyze symptoms at this time. Please consult a healthcare professional. Error: {str(e)}',
+                    'description': 'Please consult a healthcare professional for proper diagnosis.',
                     'severity': 'moderate'
                 }],
                 'suggested_medications': [],
@@ -556,3 +532,156 @@ Provide ONLY valid JSON."""
                 'raw_response': response_text[:500]
             }
 
+    def chat(self, message, history=None):
+        """
+        Chat with the medical AI assistant
+        
+        Args:
+            message: User's message
+            history: Chat history (optional)
+        
+        Returns:
+            AI response
+        """
+        try:
+            # Build chat prompt
+            system_prompt = """You are MedClinic AI, a helpful and empathetic medical assistant.
+Your role is to:
+1. Answer general health and medical questions accurately
+2. Explain medical terms and concepts in simple language
+3. Provide guidance on healthy lifestyle and wellness
+4. Assist with navigating the MedClinic platform
+5. Remind users that you are an AI and not a doctor
+
+IMPORTANT GUIDELINES:
+- For specific symptoms, guide them to use the "Start Diagnosis" feature
+- For emergencies, tell them to call emergency services immediately
+- Do not provide definitive medical diagnoses or prescribe medications
+- Be concise, friendly, and professional
+- If unsure, advise consulting a healthcare professional
+"""
+            
+            # Start chat session
+            chat = self.model.start_chat(history=history if history else [])
+            
+            # Send message with system context
+            full_prompt = f"{system_prompt}\n\nUser: {message}"
+            response = chat.send_message(full_prompt)
+            
+            return {
+                'response': response.text,
+                'history': chat.history
+            }
+            
+        except Exception as e:
+            logger.error(f"Error in chat: {str(e)}")
+            return {
+                'response': "I apologize, but I'm having trouble processing your request right now. Please try again later.",
+                'error': str(e)
+            }
+
+    def analyze_medicine(self, image_path):
+        """
+        Analyze medicine image (pill, strip, bottle) using Gemini Vision
+        
+        Args:
+            image_path: Path to the medicine image
+        
+        Returns:
+            Detailed analysis of the medicine
+        """
+        try:
+            import PIL.Image
+            
+            # Load the image
+            img = PIL.Image.open(image_path)
+            
+            # Build prompt for medicine analysis
+            prompt = """You are an expert pharmacist and medical AI. Analyze this medicine image (pill, blister pack, bottle, or prescription).
+
+Instructions:
+1. **Identify**: Name of the medicine (Brand name and Generic/Salt name).
+2. **Usage**: Primary uses (What is it used for?).
+3. **Dosage**: Typical dosage patterns (e.g., "Usually taken after food").
+4. **Side Effects**: Common side effects to watch out for.
+5. **Warnings**: Critical warnings (pregnancy, alcohol, driving, allergies).
+6. **Manufacturer**: Name of the pharmaceutical company if visible.
+
+IMPORTANT:
+- If the image is NOT a medicine, explicitly state "Not a medicine" in the error field.
+- Provide accurate, medically verified information.
+- Always include a disclaimer.
+
+Response Format (JSON ONLY):
+{
+    "identified": true,
+    "name": "Brand Name (Generic Name)",
+    "manufacturer": "Company Name (if visible)",
+    "primary_uses": ["Use 1", "Use 2"],
+    "description": "Brief description of the drug class and action",
+    "dosage_info": "General dosage guidelines",
+    "common_side_effects": ["Side effect 1", "Side effect 2"],
+    "warnings": ["Warning 1", "Warning 2"],
+    "substitutes": ["Generic Substitute 1", "Generic Substitute 2"],
+    "disclaimer": "Standard medical disclaimer"
+}
+
+If NOT a medicine:
+{
+    "identified": false,
+    "error": "The image does not appear to be a medicine. Please upload a clear image of a pill strip, bottle, or tablet."
+}
+
+Provide ONLY valid JSON."""
+            
+            # Generate response using Gemini Vision
+            response = self.model.generate_content([prompt, img])
+            
+            logger.info(f"Received medicine analysis from Gemini")
+            
+            # Parse response
+            analysis = self._parse_medicine_response(response.text)
+            
+            return analysis
+            
+        except Exception as e:
+            logger.error(f"Error analyzing medicine: {str(e)}")
+            return {
+                'identified': False,
+                'error': f"Failed to analyze medicine: {str(e)}"
+            }
+
+    def _parse_medicine_response(self, response_text):
+        """Parse Gemini medicine response into structured format"""
+        try:
+            # Remove markdown code blocks if present
+            response_text = response_text.strip()
+            
+            if '```json' in response_text:
+                start = response_text.find('```json') + 7
+                end = response_text.find('```', start)
+                response_text = response_text[start:end].strip()
+            elif response_text.startswith('```'):
+                lines = response_text.split('\n')
+                response_text = '\n'.join(lines[1:-1]).strip()
+            
+            # Parse JSON
+            analysis = json.loads(response_text)
+            
+            # Ensure safe defaults if identified is true but fields are missing
+            if analysis.get('identified', False):
+                if 'primary_uses' not in analysis: analysis['primary_uses'] = []
+                if 'common_side_effects' not in analysis: analysis['common_side_effects'] = []
+                if 'warnings' not in analysis: analysis['warnings'] = []
+                if 'substitutes' not in analysis: analysis['substitutes'] = []
+                if 'disclaimer' not in analysis: analysis['disclaimer'] = "AI generated info. Consult a doctor."
+            
+            return analysis
+            
+        except json.JSONDecodeError as e:
+            logger.error(f"Failed to parse medicine JSON: {str(e)}")
+            return {
+                'identified': False,
+                'error': "Failed to parse the analysis results. Please try again with a clearer image.",
+                'raw_response': response_text[:200]
+            }

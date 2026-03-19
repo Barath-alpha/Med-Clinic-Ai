@@ -7,6 +7,7 @@
     <title>Symptom Diagnosis - MedClinic AI</title>
     <link rel="stylesheet" href="/css/styles.css">
     <link rel="stylesheet" href="/css/components.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 
 <body>
@@ -18,12 +19,14 @@
                 <li><a href="/" class="navbar-link" data-i18n="nav_home">Home</a></li>
                 <li><a href="/dashboard.html" class="navbar-link" data-i18n="nav_dashboard">Dashboard</a></li>
                 <li><a href="/diagnosis.html" class="navbar-link" data-i18n="nav_diagnosis">Diagnosis</a></li>
+                <li><a href="/medicine.html" class="navbar-link" data-i18n="nav_medicine">Medicine ID</a></li>
+                <li><a href="/consultation.html" class="navbar-link" data-i18n="nav_consultation">Consultation</a></li>
                 <li><a href="/emergency.html" class="navbar-link" data-i18n="nav_emergency">Emergency</a></li>
                 <li><a href="/insurance.html" class="navbar-link" data-i18n="nav_insurance">Insurance</a></li>
                 <li>
                     <div class="language-selector">
                         <button class="language-btn" id="languageBtn">
-                            <span id="currentLang">🌐 EN</span>
+                            <span id="currentLang"><i class="fa-solid fa-globe"></i> EN</span>
                         </button>
                         <div class="language-dropdown" id="languageDropdown">
                             <div class="language-option" onclick="selectLanguage('en')">🇬🇧 English</div>
@@ -36,10 +39,57 @@
                 </li>
                 <li>
                     <button class="theme-toggle" onclick="medclinic.toggleTheme()" title="Toggle Theme">
-                        <span id="themeIcon">🌙</span>
+                        <span id="themeIcon"><i class="fa-solid fa-moon"></i></span>
                     </button>
                 </li>
             </ul>
+            <!-- Profile Avatar -->
+            <div style="position: relative; margin-left: 20px;">
+                <img id="userAvatar" src="https://ui-avatars.com/api/?name=User&background=random"
+                    style="width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid var(--primary-color);"
+                    onclick="medclinic.toggleProfileDropdown()" alt="Profile">
+
+                <!-- Avatar Selection Dropdown -->
+                <div id="profileDropdown"
+                    style="display:none; position:absolute; top:50px; right:0; background:var(--bg-primary); padding:15px; border-radius:12px; box-shadow:var(--shadow-lg); width: 260px; z-index: 1000; border: 1px solid var(--border-color);">
+                    <!-- User Info Section -->
+                    <div
+                        style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px; text-align: center;">
+                        <h4 id="dropdownName" style="margin: 0; color: var(--text-primary); font-size: 1.1rem;">User
+                        </h4>
+                        <p id="dropdownEmail"
+                            style="margin: 5px 0 10px; font-size: 0.85rem; color: var(--text-secondary); word-break: break-all;">
+                            user@example.com</p>
+                        <a href="/profile.html" class="btn btn-sm btn-outline"
+                            style="width: 100%; display: block; text-align: center;">
+                            <i class="fa-solid fa-user-pen"></i> Edit Profile
+                        </a>
+                    </div>
+                    <div
+                        style="font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">
+                        Choose Avatar</div>
+                    <div class="grid grid-3" style="column-gap: 10px; row-gap: 10px;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Bob"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mittens"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Caleb"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://ui-avatars.com/api/?name=Me&background=random"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                    </div>
+                </div>
+            </div>
         </div>
     </nav>
 
@@ -51,10 +101,10 @@
             <!-- Tab Navigation -->
             <div class="tabs mt-3">
                 <button class="tab-btn active" onclick="switchTab('symptoms')">
-                    🩺 Symptom Checker
+                    <i class="fa-solid fa-stethoscope"></i> Symptom Checker
                 </button>
                 <button class="tab-btn" onclick="switchTab('labreport')">
-                    🧪 Lab Report Analyzer
+                    <i class="fa-solid fa-flask"></i> Lab Report Analyzer
                 </button>
             </div>
 
@@ -67,7 +117,7 @@
                     <!-- Voice Controls -->
                     <div class="voice-controls mt-2">
                         <button class="voice-btn" id="voiceBtn" title="Start Recording">
-                            <span>🎤</span>
+                            <span><i class="fa-solid fa-microphone"></i></span>
                         </button>
                         <div class="voice-status">
                             <p id="voiceStatus" data-i18n="voice_start">Click the microphone to start recording</p>
@@ -86,7 +136,7 @@
                             Scan)</label>
                         <div class="image-upload" id="imageUpload">
                             <input type="file" id="imageInput" accept="image/*" multiple style="display: none;">
-                            <p>📁 Click or drag images here</p>
+                            <p><i class="fa-solid fa-folder-open"></i> Click or drag images here</p>
                             <p style="font-size: 0.875rem; color: var(--text-tertiary);">Supported: JPG, PNG (Max 16MB)
                             </p>
                         </div>
@@ -123,7 +173,7 @@
                         <label class="form-label">Upload Report Image</label>
                         <div class="image-upload" id="reportUpload">
                             <input type="file" id="reportInput" accept="image/*" style="display: none;">
-                            <p>📄 Click or drag your lab report here</p>
+                            <p><i class="fa-solid fa-file-lines"></i> Click or drag your lab report here</p>
                             <p style="font-size: 0.875rem; color: var(--text-tertiary);">
                                 Supported: JPG, PNG (Max 16MB)
                             </p>
@@ -142,7 +192,7 @@
             <div id="resultsSection" style="display: none;">
                 <!-- Critical Alert -->
                 <div id="criticalAlert" class="critical-alert" style="display: none;">
-                    <div class="critical-alert-icon">⚠️</div>
+                    <div class="critical-alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
                     <div>
                         <h3 data-i18n="critical_alert">Critical Condition Detected!</h3>
                         <p data-i18n="seek_immediate">Please seek immediate medical attention</p>
@@ -155,7 +205,7 @@
                     <div class="card-header">
                         <h2 data-i18n="results_title">Diagnosis Results</h2>
                         <button class="btn btn-outline btn-sm" onclick="speakResults()">
-                            🔊 Listen to Results
+                            <i class="fa-solid fa-volume-high"></i> Listen to Results
                         </button>
                     </div>
 
@@ -295,13 +345,13 @@
         function selectLanguage(lang) {
             medclinic.changeLanguage(lang);
             const langNames = {
-                'en': '🌐 EN',
-                'hi': '🌐 HI',
-                'ta': '🌐 TA',
-                'te': '🌐 TE',
-                'es': '🌐 ES'
+                'en': '<i class="fa-solid fa-globe"></i> EN',
+                'hi': '<i class="fa-solid fa-globe"></i> HI',
+                'ta': '<i class="fa-solid fa-globe"></i> TA',
+                'te': '<i class="fa-solid fa-globe"></i> TE',
+                'es': '<i class="fa-solid fa-globe"></i> ES'
             };
-            document.getElementById('currentLang').textContent = langNames[lang];
+            document.getElementById('currentLang').innerHTML = langNames[lang];
             document.getElementById('languageDropdown').classList.remove('active');
 
             // Update voice service language
@@ -312,7 +362,7 @@
 
         function updateThemeIcon() {
             const theme = medclinic.state.currentTheme;
-            document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+            document.getElementById('themeIcon').innerHTML = theme === 'dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
         }
 
         const originalToggle = medclinic.toggleTheme;
@@ -480,14 +530,14 @@
                     item.style.borderLeft = '4px solid #4CAF50'; // Green accent
                     item.innerHTML = `
                         <div style="display: flex; justify-content: space-between; align-items: start;">
-                            <h4>💊 ${med.name}</h4>
+                            <h4><i class="fa-solid fa-pills"></i> ${med.name}</h4>
                             <span class="badge badge-success">OTC</span>
                         </div>
                         <p><strong>Purpose:</strong> ${med.purpose}</p>
                         <p><strong>Dosage:</strong> ${med.dosage}</p>
                         <p><strong>Duration:</strong> ${med.duration}</p>
                         <div class="mt-1" style="color: #856404; background-color: #fff3cd; padding: 0.5rem; border-radius: 4px; font-size: 0.9em;">
-                            <strong>⚠️ Warning:</strong> ${med.warnings}
+                            <strong><i class="fa-solid fa-triangle-exclamation"></i> Warning:</strong> ${med.warnings}
                         </div>
                     `;
                     medicationsContainer.appendChild(item);
@@ -508,11 +558,11 @@
                     item.className = 'card mt-2';
                     item.style.borderLeft = '4px solid #2196F3'; // Blue accent
                     item.innerHTML = `
-                        <h4>🌿 ${remedy.remedy}</h4>
+                        <h4><i class="fa-solid fa-leaf"></i> ${remedy.remedy}</h4>
                         <p><strong>Instructions:</strong> ${remedy.instructions}</p>
                         <p><strong>Effectiveness:</strong> ${remedy.effectiveness}</p>
                         ${remedy.precautions ? `<div class="mt-1" style="color: #856404; background-color: #fff3cd; padding: 0.5rem; border-radius: 4px; font-size: 0.9em;">
-                            <strong>⚠️ Precautions:</strong> ${remedy.precautions}
+                            <strong><i class="fa-solid fa-triangle-exclamation"></i> Precautions:</strong> ${remedy.precautions}
                         </div>` : ''}
                     `;
                     homeRemediesContainer.appendChild(item);
@@ -530,7 +580,7 @@
                     const item = document.createElement('div');
                     item.className = 'card mt-2';
                     item.innerHTML = `
-                        <h4>🔬 ${test.test}</h4>
+                        <h4><i class="fa-solid fa-microscope"></i> ${test.test}</h4>
                         <p>${test.reason}</p>
                         <span class="badge badge-${test.urgency === 'emergency' ? 'danger' : test.urgency === 'urgent' ? 'warning' : 'info'}">
                             ${test.urgency}

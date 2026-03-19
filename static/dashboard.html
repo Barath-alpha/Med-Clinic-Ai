@@ -7,6 +7,7 @@
     <title>Dashboard - MedClinic AI</title>
     <link rel="stylesheet" href="/css/styles.css">
     <link rel="stylesheet" href="/css/components.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 
 <body>
@@ -18,11 +19,14 @@
                 <li><a href="/" class="navbar-link" data-i18n="nav_home">Home</a></li>
                 <li><a href="/dashboard.html" class="navbar-link" data-i18n="nav_dashboard">Dashboard</a></li>
                 <li><a href="/diagnosis.html" class="navbar-link" data-i18n="nav_diagnosis">Diagnosis</a></li>
+                <li><a href="/medicine.html" class="navbar-link" data-i18n="nav_medicine">Medicine ID</a></li>
+                <li><a href="/consultation.html" class="navbar-link" data-i18n="nav_consultation">Consultation</a></li>
                 <li><a href="/emergency.html" class="navbar-link" data-i18n="nav_emergency">Emergency</a></li>
                 <li><a href="/insurance.html" class="navbar-link" data-i18n="nav_insurance">Insurance</a></li>
                 <li>
                     <div class="language-selector">
-                        <button class="language-btn" id="languageBtn"><span id="currentLang">🌐 EN</span></button>
+                        <button class="language-btn" id="languageBtn"><span id="currentLang"><i
+                                    class="fa-solid fa-globe"></i> EN</span></button>
                         <div class="language-dropdown" id="languageDropdown">
                             <div class="language-option" onclick="selectLanguage('en')">🇬🇧 English</div>
                             <div class="language-option" onclick="selectLanguage('hi')">🇮🇳 हिंदी</div>
@@ -34,10 +38,57 @@
                 </li>
                 <li>
                     <button class="theme-toggle" onclick="medclinic.toggleTheme()" title="Toggle Theme">
-                        <span id="themeIcon">🌙</span>
+                        <span id="themeIcon"><i class="fa-solid fa-moon"></i></span>
                     </button>
                 </li>
             </ul>
+            <!-- Profile Avatar -->
+            <div style="position: relative; margin-left: 20px;">
+                <img id="userAvatar" src="https://ui-avatars.com/api/?name=User&background=random"
+                    style="width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid var(--primary-color);"
+                    onclick="medclinic.toggleProfileDropdown()" alt="Profile">
+
+                <!-- Avatar Selection Dropdown -->
+                <div id="profileDropdown"
+                    style="display:none; position:absolute; top:50px; right:0; background:var(--bg-primary); padding:15px; border-radius:12px; box-shadow:var(--shadow-lg); width: 260px; z-index: 1000; border: 1px solid var(--border-color);">
+                    <!-- User Info Section -->
+                    <div
+                        style="border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px; text-align: center;">
+                        <h4 id="dropdownName" style="margin: 0; color: var(--text-primary); font-size: 1.1rem;">User
+                        </h4>
+                        <p id="dropdownEmail"
+                            style="margin: 5px 0 10px; font-size: 0.85rem; color: var(--text-secondary); word-break: break-all;">
+                            user@example.com</p>
+                        <a href="/profile.html" class="btn btn-sm btn-outline"
+                            style="width: 100%; display: block; text-align: center;">
+                            <i class="fa-solid fa-user-pen"></i> Edit Profile
+                        </a>
+                    </div>
+                    <div
+                        style="font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">
+                        Choose Avatar</div>
+                    <div class="grid grid-3" style="column-gap: 10px; row-gap: 10px;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Bob"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mittens"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Caleb"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                        <img src="https://ui-avatars.com/api/?name=Me&background=random"
+                            onclick="medclinic.changeAvatar(this.src)"
+                            style="width: 50px; height: 50px; border-radius: 50%; cursor: pointer; border: 1px solid #ddd;">
+                    </div>
+                </div>
+            </div>
         </div>
     </nav>
 
@@ -49,17 +100,17 @@
             <!-- Quick Actions -->
             <div class="grid grid-3 mt-3">
                 <a href="/diagnosis.html" class="card" style="text-decoration: none;">
-                    <div class="feature-icon">🤖</div>
+                    <div class="feature-icon"><i class="fa-solid fa-robot"></i></div>
                     <h3>Start Diagnosis</h3>
                     <p>Analyze your symptoms with AI</p>
                 </a>
                 <a href="/emergency.html" class="card" style="text-decoration: none;">
-                    <div class="feature-icon">🚑</div>
+                    <div class="feature-icon"><i class="fa-solid fa-truck-medical"></i></div>
                     <h3>Emergency</h3>
                     <p>Book ambulance & find hospitals</p>
                 </a>
                 <a href="/insurance.html" class="card" style="text-decoration: none;">
-                    <div class="feature-icon">💰</div>
+                    <div class="feature-icon"><i class="fa-solid fa-coins"></i></div>
                     <h3>Insurance</h3>
                     <p>Estimate treatment costs</p>
                 </a>
@@ -121,14 +172,14 @@
 
         function selectLanguage(lang) {
             medclinic.changeLanguage(lang);
-            const langNames = { 'en': '🌐 EN', 'hi': '🌐 HI', 'ta': '🌐 TA', 'te': '🌐 TE', 'es': '🌐 ES' };
-            document.getElementById('currentLang').textContent = langNames[lang];
+            const langNames = { 'en': '<i class="fa-solid fa-globe"></i> EN', 'hi': '<i class="fa-solid fa-globe"></i> HI', 'ta': '<i class="fa-solid fa-globe"></i> TA', 'te': '<i class="fa-solid fa-globe"></i> TE', 'es': '<i class="fa-solid fa-globe"></i> ES' };
+            document.getElementById('currentLang').innerHTML = langNames[lang];
             document.getElementById('languageDropdown').classList.remove('active');
         }
 
         function updateThemeIcon() {
             const theme = medclinic.state.currentTheme;
-            document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+            document.getElementById('themeIcon').innerHTML = theme === 'dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
         }
 
         const originalToggle = medclinic.toggleTheme;
